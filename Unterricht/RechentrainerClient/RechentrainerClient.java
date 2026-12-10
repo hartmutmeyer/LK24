@@ -110,10 +110,8 @@ public class RechentrainerClient extends JFrame {
 			lt.start();
 			btnLoesungSenden.setEnabled(true);
 		} catch (UnknownHostException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		// 2. Namen an Server senden
@@ -122,7 +120,6 @@ public class RechentrainerClient extends JFrame {
 			out.write(name + '$');
 			out.flush();
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
