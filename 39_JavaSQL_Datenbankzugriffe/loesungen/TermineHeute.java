@@ -1,16 +1,25 @@
-import java.awt.*;
+import java.awt.EventQueue;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
-import javax.swing.*;
+import javax.swing.DefaultListModel;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
-
-import java.sql.*;
 
 public class TermineHeute extends JFrame {
 
 	private JPanel contentPane;
-	private DefaultListModel<String> termine = new DefaultListModel<String>();
-	private JList<String> listTermine = new JList<String>(termine);
-	String heute;
+	private DefaultListModel<String> termine = new DefaultListModel<>();
+	private JList<String> listTermine = new JList<>(termine);
+	private String heute;
 
 	public TermineHeute() {
 		createGUI();
@@ -22,7 +31,7 @@ public class TermineHeute extends JFrame {
 	private void getDateOfToday() {
 		// heute = "2011-11-21";
 		java.sql.Date datumHeute = new java.sql.Date(System.currentTimeMillis());
-		heute = datumHeute.toString();		
+		heute = datumHeute.toString();
 	}
 
 	public void datenbankAlteTermineLoeschen() {
@@ -67,10 +76,10 @@ public class TermineHeute extends JFrame {
 					JOptionPane.ERROR_MESSAGE);
 		}
 	}
-	
+
 	private void createGUI() {
 		setTitle("Termine für heute anzeigen");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 466, 323);
 		setResizable(false);
 		contentPane = new JPanel();
@@ -88,15 +97,12 @@ public class TermineHeute extends JFrame {
 	}
 
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					TermineHeute frame = new TermineHeute();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				TermineHeute frame = new TermineHeute();
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

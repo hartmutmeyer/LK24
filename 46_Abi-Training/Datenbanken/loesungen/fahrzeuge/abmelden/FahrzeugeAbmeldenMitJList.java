@@ -1,28 +1,39 @@
-import java.awt.*;
-import java.sql.*;
-import javax.swing.*;
-import java.awt.event.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.EventQueue;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.WindowConstants;
 
 public class FahrzeugeAbmeldenMitJList extends JFrame {
 	private Connection conn;
 	private JTextField textFieldAbmeldedatum;
 	private JList<String> listFahrzeuge;
-	private DefaultListModel<String> fahrzeuge = new DefaultListModel<String>();
+	private DefaultListModel<String> fahrzeuge = new DefaultListModel<>();
 
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					FahrzeugeAbmeldenMitJList frame = new FahrzeugeAbmeldenMitJList(
-							"Fahrzeuge Abmeldenen");
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				FahrzeugeAbmeldenMitJList frame = new FahrzeugeAbmeldenMitJList("Fahrzeuge Abmelden");
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}
@@ -33,7 +44,7 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 	public FahrzeugeAbmeldenMitJList(String title) {
 		super(title);
 		setResizable(false);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 
 		JPanel panel = new JPanel();
@@ -50,7 +61,7 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 		scrollPane.setBounds(12, 46, 422, 183);
 		panel.add(scrollPane);
 
-		listFahrzeuge = new JList<String>(fahrzeuge);
+		listFahrzeuge = new JList<>(fahrzeuge);
 		listFahrzeuge.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		scrollPane.setViewportView(listFahrzeuge);
 
@@ -66,12 +77,7 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 		textFieldAbmeldedatum.setColumns(10);
 
 		JButton btnFahrzeugAbmelden = new JButton("Kfz abmelden");
-		btnFahrzeugAbmelden.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				fahrzeugAbmelden();
-			}
-		});
+		btnFahrzeugAbmelden.addActionListener(e -> fahrzeugAbmelden());
 		btnFahrzeugAbmelden.setBounds(261, 239, 173, 25);
 		panel.add(btnFahrzeugAbmelden);
 
@@ -81,7 +87,8 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 
 	private void datenbankOeffnen() {
 		try {
-			conn = DriverManager.getConnection("jdbc:mysql://localhost/fahrzeuge?serverTimezone=UTC&useSSL=false", "root", "root");
+			conn = DriverManager.getConnection(
+					"jdbc:mysql://localhost/fahrzeuge?serverTimezone=UTC&useSSL=false", "root", "root");
 		} catch (SQLException e) {
 			System.out.println(e.getMessage());
 			e.printStackTrace();
@@ -89,23 +96,14 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 	}
 
 	private void datenbankAngemeldeteFahrzeugeAnzeigen() {
-		ResultSet rs = null;
-		String cmdSQL;
-		Statement stmt;
-
 		fahrzeuge.clear();
-		cmdSQL = "SELECT kfz_zeichen, vorname, nachname, geburtstag FROM fahrzeughalter WHERE abgemeldet IS NULL";
+		String cmdSQL = "SELECT kfz_zeichen, vorname, nachname, geburtstag FROM fahrzeughalter WHERE abgemeldet IS NULL";
 		System.out.println(cmdSQL);
-		try {
-			stmt = conn.createStatement();
-			rs = stmt.executeQuery(cmdSQL);
-		} catch (SQLException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
 
-		try {
-			rs.beforeFirst();
+		try (
+				Statement stmt = conn.createStatement();
+				ResultSet rs = stmt.executeQuery(cmdSQL)
+				) {
 			while (rs.next()) {
 				fahrzeuge.addElement(rs.getString("kfz_zeichen") + ", "
 						+ rs.getString("vorname") + " "
@@ -118,25 +116,23 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 		}
 	}
 
-	private void datenbankFahrzeugAbmelden(String kfzzeichen,
-			String abmeldedatum) {
+	private void datenbankFahrzeugAbmelden(String kfzzeichen, String abmeldedatum) {
 		int ergebnis = 0;
-		String cmdSQL;
-
-		cmdSQL = "UPDATE fahrzeughalter SET abgemeldet='" + abmeldedatum
-				+ "' WHERE kfz_zeichen='" + kfzzeichen
-				+ "' AND abgemeldet IS NULL";
-
+		String cmdSQL = """
+				UPDATE fahrzeughalter
+				SET abgemeldet = '%s'
+				WHERE kfz_zeichen = '%s'
+				  AND abgemeldet IS NULL
+				""".formatted(abmeldedatum, kfzzeichen);
 		System.out.println(cmdSQL);
 
-		Statement stmt;
-		try {
-			stmt = conn.createStatement();
+		try (Statement stmt = conn.createStatement()) {
 			ergebnis = stmt.executeUpdate(cmdSQL);
 		} catch (SQLException e) {
 			System.out.println(e.getMessage());
 			e.printStackTrace();
 		}
+
 		if (ergebnis == 1) {
 			System.out.println("Das Fahrzeug mit dem KFZ-Zeichen " + kfzzeichen + " wurde abgemeldet.");
 		} else {
@@ -146,7 +142,7 @@ public class FahrzeugeAbmeldenMitJList extends JFrame {
 
 	private void fahrzeugAbmelden() {
 		String abmeldedatum = textFieldAbmeldedatum.getText();
-		if (abmeldedatum != "" && !listFahrzeuge.isSelectionEmpty()) {
+		if (!abmeldedatum.isEmpty() && !listFahrzeuge.isSelectionEmpty()) {
 			int i = listFahrzeuge.getSelectedValue().indexOf(',');
 			String kfzzeichen = listFahrzeuge.getSelectedValue().substring(0, i);
 			datenbankFahrzeugAbmelden(kfzzeichen, abmeldedatum);

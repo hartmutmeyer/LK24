@@ -1,11 +1,10 @@
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import java.awt.Toolkit;
 
 import javax.swing.Timer;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class HundAnwendung extends HJFrame {
 	// globale Variablen
@@ -33,7 +32,7 @@ public class HundAnwendung extends HJFrame {
 	@Override
 	public void myPaint(Graphics g) {
 		// wird aufgerufen, wenn das Fenster neu gezeichnet wird
-		
+
 		h1.zeichnen(g);
 
 		h2.zeichnen(g);
@@ -41,21 +40,19 @@ public class HundAnwendung extends HJFrame {
 
 		h3.zeichnen(g);
 		h3.bewegen(this, 0);
-		
+
 		h4.zeichnen(g);
 		h4.bewegen(this,  5);
-	
+
 		g.drawString("Es gibt " + Hund.getAnzahlHunde() + " Hunde.", 350, 280);
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					HundAnwendung anwendung = new HundAnwendung("HundAnwendung (Aufgabe 1)");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				HundAnwendung anwendung = new HundAnwendung("HundAnwendung (Aufgabe 1)");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

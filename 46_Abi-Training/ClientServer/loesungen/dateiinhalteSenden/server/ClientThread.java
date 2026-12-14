@@ -1,5 +1,12 @@
-import java.net.*;
-import java.io.*;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
+import java.net.URL;
+import java.net.URLDecoder;
 
 public class ClientThread extends Thread {
 	private Socket socket;
@@ -8,7 +15,7 @@ public class ClientThread extends Thread {
 	private static final int NORMALER_MODUS = 1;
 	private static final int GEHEIM_MODUS = 2;
 	private int zustand = NORMALER_MODUS;
-	private static Object monitor = new Object();
+	private static final Object monitor = new Object();
 
 	public ClientThread(Socket sock) {
 		this.socket = sock;
@@ -16,8 +23,6 @@ public class ClientThread extends Thread {
 			InputStream is = socket.getInputStream();
 			inNet = new InputStreamReader(is, "UTF-8");
 			outNet = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
-		} catch (UnsupportedEncodingException e) {
-			e.printStackTrace();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -35,10 +40,10 @@ public class ClientThread extends Thread {
 					case '%' -> geheimModusBeenden();
 					case '#' -> passwortAendern();
 					default -> {
-						if (Character.isLowerCase(c)) {
+						if (c >= 'a' && c <= 'z') {
 							dateiSenden(c);
 						} else {
-							outNet.write("Falsche Eingabe" + System.lineSeparator());
+							outNet.write("Falsche Eingabe\n");
 							outNet.flush();
 							System.out.println("PROTOKOLLFEHLER");
 						}
@@ -46,13 +51,18 @@ public class ClientThread extends Thread {
 				}
 			}
 			// Die Verbindung (InputStream des Servers bzw. OutputStream des
-			// Clients wurde vom Client getrennt --> in.read() == -1
+			// Clients) wurde vom Client getrennt --> in.read() == -1
 			// und damit die while-Schleife oben verlassen.
+		} catch (IOException e) {
+			System.out.println("Client-Verbindung getrennt: " + e.getMessage());
+		} finally {
 			// Jetzt muss nur noch aufgeräumt werden (der Socket - und indirekt
 			// damit auch die Streams - werden geschlossen).
-			socket.close();
-		} catch (IOException e) {
-			e.printStackTrace();
+			try {
+				socket.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 
@@ -60,75 +70,78 @@ public class ClientThread extends Thread {
 		System.out.println("passwortAendern(): ENTRY");
 		int zeichen;
 		String neuesPasswort = "";
-		while ((zeichen = inNet.read()) != '#') {
+		while ((zeichen = inNet.read()) != '#' && zeichen != -1) {
 			neuesPasswort += (char) zeichen;
 		}
 		if (zustand == GEHEIM_MODUS) {
 			synchronized (monitor) {
-				URL url = getClass().getResource("passwort.txt"); // import java.net.URL
-				System.out.println("passwortAendern(): " + url.toString());
-				try (OutputStreamWriter outFile = new OutputStreamWriter(new FileOutputStream(url.getFile()),
-						"UTF-8")) {
+				URL url = getClass().getResource("passwort.txt");
+				String pfad = URLDecoder.decode(url.getFile(), "UTF-8");
+				System.out.println("passwortAendern(): " + pfad);
+				try (OutputStreamWriter outFile = new OutputStreamWriter(new FileOutputStream(pfad), "UTF-8")) {
 					outFile.write(neuesPasswort);
 					outFile.flush();
 				} catch (IOException e) {
 					e.printStackTrace();
 				}
 			}
-			outNet.write("Password geändert" + System.lineSeparator());
+			outNet.write("Passwort geändert\n");
 			outNet.flush();
 		} else {
-			outNet.write("Geheimmodus ist nicht aktiviert" + System.lineSeparator());
+			outNet.write("Geheimmodus ist nicht aktiviert\n");
 			outNet.flush();
 		}
 	}
 
 	private void geheimModusBeenden() throws IOException {
 		zustand = NORMALER_MODUS;
-		outNet.write("Geheimmodus ausgeschaltet" + System.lineSeparator());
+		outNet.write("Geheimmodus ausgeschaltet\n");
 		outNet.flush();
 	}
 
 	private void passwortLesen() throws IOException {
+		int zeichen;
+		String passwortVomClientEmpfangen = "";
+		while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
+			passwortVomClientEmpfangen += (char) zeichen;
+		}
 		if (zustand == NORMALER_MODUS) {
-			int zeichen;
-			String passwortVomClientEmpfangen = "";
-			while ((zeichen = inNet.read()) != '$') {
-				passwortVomClientEmpfangen += (char) zeichen;
-			}
 			synchronized (monitor) {
 				if (passwortVomClientEmpfangen.equals(dateiLesen("passwort.txt"))) {
 					zustand = GEHEIM_MODUS;
-					outNet.write("Geheimmodus aktiviert" + System.lineSeparator());
+					outNet.write("Geheimmodus aktiviert\n");
 				} else {
-					outNet.write("Falsches Passwort" + System.lineSeparator());
+					outNet.write("Falsches Passwort\n");
 				}
 			}
 			outNet.flush();
 		} else {
-			System.out.println("passwortLesen(): Bereits im normalen Modus!!");
+			System.out.println("passwortLesen(): Bereits im Geheimmodus!");
 		}
 	}
 
 	private void dateiSenden(char c) {
 		try {
 			String dateiInhalt = dateiLesen(c + ".txt");
+			if (dateiInhalt == null) {
+				return;
+			}
 			switch (zustand) {
 				case GEHEIM_MODUS -> {
 					String geheimnis = "";
-					int posLetztesLeerzeichen = -1;
+					int posLetztesTrennzeichen = -1;
 					for (int i = 0; i < dateiInhalt.length(); i++) {
-						if (Character.isSpaceChar(dateiInhalt.charAt(i))) {
-							posLetztesLeerzeichen = i;
+						if (Character.isWhitespace(dateiInhalt.charAt(i))) {
+							posLetztesTrennzeichen = i;
 						}
-						if (i == posLetztesLeerzeichen + 2) {
+						if (i == posLetztesTrennzeichen + 2) {
 							geheimnis += dateiInhalt.charAt(i);
 						}
 					}
-					outNet.write(geheimnis + System.lineSeparator());
+					outNet.write(geheimnis + "\n");
 				}
-				case NORMALER_MODUS -> outNet.write(dateiInhalt + System.lineSeparator());
-				default -> outNet.write("FALSCHE EINGABE" + System.lineSeparator());
+				case NORMALER_MODUS -> outNet.write(dateiInhalt + "\n");
+				default -> outNet.write("FALSCHE EINGABE\n");
 			}
 			outNet.flush();
 		} catch (IOException e) {
@@ -138,14 +151,15 @@ public class ClientThread extends Thread {
 
 	private String dateiLesen(String dateiName) throws IOException {
 		String dateiInhalt = "";
-		URL url = getClass().getResource(dateiName); // import java.net.URL
+		URL url = getClass().getResource(dateiName);
 		if (url == null) {
-			outNet.write("Die Datei existiert nicht." + System.lineSeparator());
+			outNet.write("Die Datei existiert nicht.\n");
 			outNet.flush();
-			return "";
+			return null;
 		}
-		System.out.println("dateiLesen(): " + url.toString());
-		try (InputStreamReader inFile = new InputStreamReader(new FileInputStream(url.getFile()), "UTF-8")) {
+		String pfad = URLDecoder.decode(url.getFile(), "UTF-8");
+		System.out.println("dateiLesen(): " + pfad);
+		try (InputStreamReader inFile = new InputStreamReader(new FileInputStream(pfad), "UTF-8")) {
 			int zeichen;
 			while ((zeichen = inFile.read()) != -1) {
 				dateiInhalt += (char) zeichen;

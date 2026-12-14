@@ -32,7 +32,7 @@ INSERT INTO reise (land, beschreibung) VALUES
 ('Kroatien', 'Badeurlaub'),
 ('Spanien',  'Wandern in Andalusien');
 
-CREATE TABLE  urlaubszeit (
+CREATE TABLE urlaubszeit (
   von DATE NOT NULL,
   bis DATE NOT NULL,
   urlaubszeit_mitarbeiter_id INT NOT NULL,
@@ -50,7 +50,7 @@ INSERT INTO urlaubszeit VALUES
 ('2007-07-15', '2007-08-30', 6),
 ('2007-07-01', '2007-08-30', 7);
 
-CREATE TABLE  wunsch (
+CREATE TABLE wunsch (
   wunsch_mitarbeiter_id INT NOT NULL,
   wunsch_reise_id INT NOT NULL,
   PRIMARY KEY (wunsch_mitarbeiter_id, wunsch_reise_id),
@@ -75,80 +75,122 @@ INSERT INTO wunsch VALUES
 
 # d1 
 # Ermittle, wie viele Mitarbeiter in der Datenbank eingetragen sind.
-SELECT COUNT(*) "Anzahl Mitarbeiter" FROM mitarbeiter;
+SELECT COUNT(*) AS "Anzahl Mitarbeiter"
+FROM mitarbeiter;
 
 # d2 
-# Erstelle eine Liste, die angibt welche Mitarbeiter (Vorname, Nachname) sich 
+# Erstelle eine Liste, die angibt, welche Mitarbeiter (Vorname, Nachname) sich 
 # für welches Reiseziel (Land) interessieren. Sortiere die Liste aufsteigend nach dem Land.
 SELECT reise.land, mitarbeiter.vorname, mitarbeiter.nachname
-FROM reise, mitarbeiter, wunsch
-WHERE wunsch_reise_id = reise_id
-AND wunsch_mitarbeiter_id = mitarbeiter_id
-ORDER BY reise.land;
+FROM reise
+JOIN wunsch
+  ON reise.reise_id = wunsch.wunsch_reise_id
+JOIN mitarbeiter
+  ON wunsch.wunsch_mitarbeiter_id = mitarbeiter.mitarbeiter_id
+ORDER BY reise.land ASC;
 
 # d3 
 # Zähle die Anzahl der Mitarbeiter, die sich für die einzelnen Reisen interessieren. 
 # Das Ergebnis soll eine Tabelle sein mit der Reise (Land und Beschreibung) und einer Spalte,
 # die die Anzahl der Interessenten angibt.
-SELECT reise.land, reise.beschreibung, COUNT(*) "Anzahl Interessenten"
-FROM reise, wunsch
-WHERE wunsch_reise_id = reise_id
-GROUP BY reise_id;
+SELECT reise.land, reise.beschreibung, COUNT(*) AS "Anzahl Interessenten"
+FROM reise
+JOIN wunsch
+  ON reise.reise_id = wunsch.wunsch_reise_id
+GROUP BY reise.reise_id;
 
 # d4 
 # Ermittle diejenigen Mitarbeiter mit Vorname und Nachname, die noch keine Urlaubszeiten 
 # angegeben haben.
-SELECT vorname, nachname
-FROM mitarbeiter LEFT JOIN urlaubszeit
-ON mitarbeiter_id = urlaubszeit_mitarbeiter_id
-WHERE urlaubszeit_mitarbeiter_id IS NULL;
+SELECT mitarbeiter.vorname, mitarbeiter.nachname
+FROM mitarbeiter
+LEFT JOIN urlaubszeit
+  ON mitarbeiter.mitarbeiter_id = urlaubszeit.urlaubszeit_mitarbeiter_id
+WHERE urlaubszeit.urlaubszeit_mitarbeiter_id IS NULL;
 
 # d5 
-# Ermittle alle Mitarbeiter (Vorname und Nachname), die mit Helga Schneider in der selben 
+# Ermittle alle Mitarbeiter (Vorname und Nachname), die mit Helga Schneider in derselben 
 # Abteilung arbeiten. Helga Schneider darf nicht in der Liste erscheinen.
+SELECT vorname, nachname 
+FROM mitarbeiter 
+WHERE abteilung IN (
+  SELECT abteilung 
+  FROM mitarbeiter 
+  WHERE vorname = 'Helga' 
+    AND nachname = 'Schneider'
+) 
+  AND NOT (
+    vorname = 'Helga' 
+    AND nachname = 'Schneider'
+  );
+
+# d5 (Alternative mit Tabellen-Aliase statt Unterabfrage und IN)
 SELECT kollege.vorname, kollege.nachname
-FROM mitarbeiter helga, mitarbeiter kollege
-WHERE helga.abteilung = kollege.abteilung
-AND helga.vorname = 'Helga'
-AND helga.nachname = 'Schneider'
-AND !(kollege.vorname = 'Helga' AND kollege.nachname = 'Schneider');
+FROM mitarbeiter AS helga
+JOIN mitarbeiter AS kollege
+  ON helga.abteilung = kollege.abteilung
+WHERE helga.vorname = 'Helga'
+  AND helga.nachname = 'Schneider'
+  AND kollege.mitarbeiter_id != helga.mitarbeiter_id;
+
 
 # d6 
 # Liste die Namen (Vorname, Nachname) aller Mitarbeiter auf, die gerne einen Badeurlaub machen 
-# würden ("Badeurlaub" steht in der Spalte Beschreibung der Tabelle Reiseziel). In der Liste darf 
+# würden ("Badeurlaub" steht in der Spalte beschreibung der Tabelle reise). In der Liste darf 
 # kein Name doppelt aufgeführt werden.
-SELECT DISTINCT vorname, nachname
-FROM mitarbeiter, reise, wunsch
-WHERE wunsch_reise_id = reise_id
-AND wunsch_mitarbeiter_id = mitarbeiter_id
-AND reise.beschreibung = 'Badeurlaub';
+SELECT DISTINCT mitarbeiter.vorname, mitarbeiter.nachname
+FROM mitarbeiter
+JOIN wunsch
+  ON mitarbeiter.mitarbeiter_id = wunsch.wunsch_mitarbeiter_id
+JOIN reise
+  ON wunsch.wunsch_reise_id = reise.reise_id
+WHERE reise.beschreibung = 'Badeurlaub';
 
 # d7
 # Zähle die Anzahl der Mitarbeiter, die gerne nach Spanien fahren würden. Das Ergebnis ist eine 
 # einzige Zahl.
-SELECT COUNT(*) "Anzahl Reisewunsch Spanien"
-FROM reise, wunsch
-WHERE wunsch_reise_id = reise_id
-AND land = 'Spanien';
+SELECT COUNT(*) AS "Anzahl Reisewunsch Spanien"
+FROM reise
+JOIN wunsch
+  ON reise.reise_id = wunsch.wunsch_reise_id
+WHERE reise.land = 'Spanien';
 
 # d8
 # Liste alle Mitarbeiter mit Vor- und Nachname auf, die sich für mehr als zwei Reiseziele 
 # interessieren.
-SELECT vorname, nachname
-FROM mitarbeiter, wunsch
-WHERE wunsch_mitarbeiter_id = mitarbeiter_id
-GROUP BY mitarbeiter_id
+SELECT mitarbeiter.vorname, mitarbeiter.nachname
+FROM mitarbeiter
+JOIN wunsch
+  ON mitarbeiter.mitarbeiter_id = wunsch.wunsch_mitarbeiter_id
+GROUP BY mitarbeiter.mitarbeiter_id
 HAVING COUNT(*) > 2;
 
 # d9 
 # Ermittle alle Mitarbeiter, die mit Kai Schneider ein Reiseziel gemeinsam haben, mit Vornamen und
 # Nachnamen. Kai Schneider darf auch in der Liste erscheinen. Es dürfen jedoch keine Namen doppelt
 # aufgelistet werden.
-SELECT kollege.vorname, kollege.nachname
-FROM mitarbeiter kai, mitarbeiter kollege, wunsch kollegenwunsch, wunsch kaiwunsch
-WHERE kollegenwunsch.wunsch_reise_id = kaiwunsch.wunsch_reise_id
-AND kai.vorname = 'Kai'
-AND kai.nachname = 'Schneider'
-AND kai.mitarbeiter_id = kaiwunsch.wunsch_mitarbeiter_id
-AND kollege.mitarbeiter_id = kollegenwunsch.wunsch_mitarbeiter_id
-GROUP BY kollege.mitarbeiter_id;
+SELECT DISTINCT mitarbeiter.vorname, mitarbeiter.nachname
+FROM mitarbeiter
+JOIN wunsch
+  ON mitarbeiter.mitarbeiter_id = wunsch.wunsch_mitarbeiter_id
+WHERE wunsch.wunsch_reise_id IN (
+  SELECT wunsch.wunsch_reise_id
+  FROM mitarbeiter
+  JOIN wunsch
+    ON mitarbeiter.mitarbeiter_id = wunsch.wunsch_mitarbeiter_id
+  WHERE mitarbeiter.vorname = 'Kai'
+    AND mitarbeiter.nachname = 'Schneider'
+);
+
+# d9 (Alternative mit Tabellen-Aliase statt Unterabfrage und IN)
+SELECT DISTINCT kollege.vorname, kollege.nachname
+FROM mitarbeiter AS kai
+JOIN wunsch AS kaiwunsch
+  ON kai.mitarbeiter_id = kaiwunsch.wunsch_mitarbeiter_id
+JOIN wunsch AS kollegenwunsch
+  ON kaiwunsch.wunsch_reise_id = kollegenwunsch.wunsch_reise_id
+JOIN mitarbeiter AS kollege
+  ON kollegenwunsch.wunsch_mitarbeiter_id = kollege.mitarbeiter_id
+WHERE kai.vorname = 'Kai'
+  AND kai.nachname = 'Schneider';
+

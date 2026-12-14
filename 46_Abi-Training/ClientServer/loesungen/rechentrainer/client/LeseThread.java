@@ -1,6 +1,9 @@
-import javax.swing.*;
-import java.net.*;
-import java.io.*;
+import java.awt.EventQueue;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.Socket;
+
+import javax.swing.JOptionPane;
 
 public class LeseThread extends Thread {
 	Socket socket;
@@ -20,37 +23,52 @@ public class LeseThread extends Thread {
 			char c;
 			while ((zeichen = in.read()) != -1) {
 				c = (char) zeichen;
+				char empfangen = c;
 				switch (c) {
 					case '?' -> frage();
 					case '%' -> meldung();
-					default -> JOptionPane.showMessageDialog(main, "Protokoll-Fehler - empfangen: " + c);
+					default -> EventQueue.invokeLater(() ->
+					JOptionPane.showMessageDialog(main, "Protokoll-Fehler - empfangen: " + empfangen));
 				}
 			}
 		} catch (Exception e) {
-			System.out.println("Exeption im LeseThread: " + e.getMessage());
+			System.out.println("Exception im LeseThread: " + e.getMessage());
 			e.printStackTrace();
+		} finally {
+			try {
+				socket.close();
+			} catch (IOException e) {
+				// ignorieren
+			}
+			EventQueue.invokeLater(() -> {
+				main.btnStarten.setEnabled(true);
+				main.btnLoesungSenden.setEnabled(false);
+				main.tfServer.setEditable(true);
+				main.tfName.setEditable(true);
+			});
 		}
-		main.btnStarten.setEnabled(true);
-		main.btnLoesungSenden.setEnabled(false);
-
 	}
 
 	void frage() throws IOException {
 		int zeichen;
 		String text = "";
-		while ((zeichen = in.read()) != '$') {
+		while ((zeichen = in.read()) != '$' && zeichen != -1) {
 			text += (char) zeichen;
 		}
-		main.tfAufgabe.setText(text);
-		main.tfLoesung.setText("");
+		String aufgabe = text;
+		EventQueue.invokeLater(() -> {
+			main.tfAufgabe.setText(aufgabe);
+			main.tfLoesung.setText("");
+		});
 	}
 
 	void meldung() throws IOException {
 		int zeichen;
 		String text = "";
-		while ((zeichen = in.read()) != '$') {
+		while ((zeichen = in.read()) != '$' && zeichen != -1) {
 			text += (char) zeichen;
 		}
-		JOptionPane.showMessageDialog(main, text);
+		String nachricht = text;
+		EventQueue.invokeLater(() -> JOptionPane.showMessageDialog(main, nachricht));
 	}
 }

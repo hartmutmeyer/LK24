@@ -1,6 +1,5 @@
-import java.awt.*;
-import java.awt.event.*;
-import hilfe.*;
+import java.awt.Color;
+import java.awt.Graphics;
 
 class Ball {
 	private int x = 25;
@@ -28,22 +27,25 @@ class Ball {
 	public void zeichnen(Graphics g) {
 		if (nachRechts) {
 			x = x + 2;
-			if (x >= 425)
+			if (x >= 425) {
 				nachRechts = false;
+			}
 		} else {
 			x = x - 2;
 			if (x <= 25) {
 				nachRechts = true;
 				kreisZähler++;
-				if (kreisZähler == 3)
+				if (kreisZähler == 3) {
 					kreisZähler = 0;
+				}
 			}
 		}
 		if (kreisZähler < 2) {
-			if (nachRechts)
+			if (nachRechts) {
 				y = kreisOben(x);
-			else
+			} else {
 				y = kreisUnten(x);
+			}
 		}
 		g.setColor(farbe);
 		g.fillOval(x, y, breite, breite);

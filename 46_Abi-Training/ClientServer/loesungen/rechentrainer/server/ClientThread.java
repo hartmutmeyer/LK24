@@ -1,6 +1,14 @@
-import java.net.*;
-import java.io.*;
-import java.util.*;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.util.Random;
 
 class ClientThread extends Thread {
 	private Socket sock;
@@ -17,7 +25,7 @@ class ClientThread extends Thread {
 	private static final int LEISTUNG_BEWERTEN = 4;
 	private static final int ENDE = 5;
 	private int zustand;
-	private static Object monitor = new Object();
+	private static final Object monitor = new Object();
 
 	public ClientThread(Socket sock) {
 		this.sock = sock;
@@ -47,8 +55,12 @@ class ClientThread extends Thread {
 	void starten(InputStreamReader inNet) throws IOException {
 		System.out.println("Client-Thread gestartet");
 		int zeichen;
-		while ((zeichen = inNet.read()) != '$') {
+		while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
 			name += (char) zeichen;
+		}
+		if (zeichen == -1) {
+			zustand = ENDE;
+			return;
 		}
 		System.out.println("ClientThread: Name empfangen: " + name);
 		anfangszeit = System.currentTimeMillis();
@@ -74,8 +86,12 @@ class ClientThread extends Thread {
 		int gelesen = -1;
 		int zeichen;
 		String text = "";
-		while ((zeichen = inNet.read()) != '$') {
+		while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
 			text += (char) zeichen;
+		}
+		if (zeichen == -1) {
+			zustand = ENDE;
+			return;
 		}
 		try {
 			gelesen = Integer.parseInt(text);
@@ -102,8 +118,7 @@ class ClientThread extends Thread {
 
 	void leistungBewerten(OutputStreamWriter outNet) throws IOException {
 		long endzeit = System.currentTimeMillis();
-		double zeit = endzeit - anfangszeit;
-		zeit = zeit / 1000;
+		double zeit = (endzeit - anfangszeit) / 1000.0;
 		double bisherigeBestzeit = 0.0;
 		String halterDerBisherigenBestzeit = "";
 		String text = "";
@@ -114,14 +129,18 @@ class ClientThread extends Thread {
 			URL url = getClass().getResource("rekord.txt");
 			if (url == null) {
 				System.out.println("Fehler beim Schreiben: Datei rekord.txt existiert nicht.");
+				zustand = ENDE;
 				return;
 			}
-			try (InputStream is = new FileInputStream(url.getFile());
+			String pfad = URLDecoder.decode(url.getFile(), "UTF-8");
+			try (InputStream is = new FileInputStream(pfad);
 					InputStreamReader inFile = new InputStreamReader(is, "UTF-8")) {
-				while ((zeichen = inFile.read()) != '$') {
+				while ((zeichen = inFile.read()) != '$' && zeichen != -1) {
 					text += (char) zeichen;
 				}
-				bisherigeBestzeit = Double.parseDouble(text);
+				if (!text.isEmpty()) {
+					bisherigeBestzeit = Double.parseDouble(text);
+				}
 				while ((zeichen = inFile.read()) != -1) {
 					halterDerBisherigenBestzeit += (char) zeichen;
 				}
@@ -129,30 +148,27 @@ class ClientThread extends Thread {
 					highscoreFileExists = true;
 				}
 			} catch (IOException e) {
-				System.out.println("Fehler beim Lesen der Highscore-Datei:" + e.getMessage());
+				System.out.println("Fehler beim Lesen der Highscore-Datei: " + e.getMessage());
 				e.printStackTrace();
 			}
 
-			if (zeit < bisherigeBestzeit) {
+			if (!highscoreFileExists || zeit < bisherigeBestzeit) {
 				bisherigeBestzeit = zeit;
 				halterDerBisherigenBestzeit = name;
 				text = "%Gratuliere " + name + "! Du hast nur " + zeit + " Sekunden gebraucht.\n";
 				text += "Das ist die neue Bestzeit!$";
-				try (OutputStream os = new FileOutputStream(url.getFile());
+				try (OutputStream os = new FileOutputStream(pfad);
 						OutputStreamWriter outFile = new OutputStreamWriter(os, "UTF-8")) {
 					outFile.write(zeit + "$" + name);
 					outFile.flush();
 				} catch (IOException e) {
-					System.out.println("Fehler beim Schreiben der Highscore-Datei:" + e.getMessage());
+					System.out.println("Fehler beim Schreiben der Highscore-Datei: " + e.getMessage());
 					e.printStackTrace();
 				}
 			} else {
 				text = "%Du hast die Aufgaben in " + zeit + " Sekunden gelöst.\n";
-				if (highscoreFileExists) {
-
-					text += "Die aktuelle Bestzeit von " + halterDerBisherigenBestzeit + " beträgt " + bisherigeBestzeit
-							+ " Sekunden.$";
-				}
+				text += "Die aktuelle Bestzeit von " + halterDerBisherigenBestzeit + " beträgt " + bisherigeBestzeit
+						+ " Sekunden.$";
 			}
 		}
 		System.out.println(text);

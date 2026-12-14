@@ -1,9 +1,8 @@
 import java.awt.Color;
-import java.awt.EventQueue;
 import java.awt.Graphics;
 import java.util.Random;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class Diagonal extends HJFrame {
 	// globale Variablen

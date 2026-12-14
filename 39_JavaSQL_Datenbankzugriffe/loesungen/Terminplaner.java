@@ -1,10 +1,22 @@
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
-import javax.swing.*;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
-
-import java.sql.*;
 
 public class Terminplaner extends JFrame {
 
@@ -13,13 +25,10 @@ public class Terminplaner extends JFrame {
 	private JTextField tfZeit;
 	private JTextField tfText;
 	private JTextField tfNummer;
-	private DefaultListModel<String> termine = new DefaultListModel<String>();
-	private JList<String> listTermine = new JList<String>(termine);
-	private ResultSet rs;
-	private String sql;
+	private DefaultListModel<String> termine = new DefaultListModel<>();
+	private JList<String> listTermine = new JList<>(termine);
 
 	public Terminplaner() {
-		setResizable(false);
 		createGUI();
 		datenbankTermineAnzeigen();
 	}
@@ -37,19 +46,21 @@ public class Terminplaner extends JFrame {
 	public void datenbankTermineAnzeigen() {
 		String sql = "SELECT * FROM termin";
 
-		try (Connection conn = DriverManager
-				.getConnection("jdbc:mysql://localhost/terminplaner?serverTimezone=UTC&useSSL=false", "root", "root");
-				Statement stmt = conn.createStatement()) {
+		try (
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/terminplaner?serverTimezone=UTC&useSSL=false", "root", "root");
+				Statement stmt = conn.createStatement()
+				) {
 			System.out.println(sql);
-			rs = stmt.executeQuery(sql);
+			ResultSet rs = stmt.executeQuery(sql);
 			termine.clear();
 			while (rs.next()) {
 				termine.addElement(rs.getString("termin_id") + ") " + rs.getString("datum") + ", "
 						+ rs.getString("zeit") + ", " + rs.getString("text"));
 			}
 		} catch (SQLException e) {
-			JOptionPane.showMessageDialog(this, e.getMessage(), "Fehler beim Auslesen der Termine",
-					JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(this, e.getMessage(),
+					"Fehler beim Auslesen der Termine", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 
@@ -58,15 +69,18 @@ public class Terminplaner extends JFrame {
 		String datum = tfDatum.getText();
 		String zeit = tfZeit.getText();
 		String text = tfText.getText();
-		sql = "INSERT INTO termin VALUES (null,'" + datum + "','" + zeit + "','" + text + "')";
+		String sql = "INSERT INTO termin VALUES (NULL, '" + datum + "', '" + zeit + "', '" + text + "')";
 
-		try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/terminplaner", "root", "root");
-				Statement stmt = conn.createStatement()) {
+		try (
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/terminplaner?serverTimezone=UTC&useSSL=false", "root", "root");
+				Statement stmt = conn.createStatement()
+				) {
 			System.out.println(sql);
 			ergebnis = stmt.executeUpdate(sql);
 		} catch (SQLException e) {
-			JOptionPane.showMessageDialog(this, e.getMessage(), "Fehler beim Hinzufügen des Termins",
-					JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(this, e.getMessage(),
+					"Fehler beim Hinzufügen des Termins", JOptionPane.ERROR_MESSAGE);
 		}
 
 		if (ergebnis == 1) {
@@ -79,19 +93,22 @@ public class Terminplaner extends JFrame {
 	public void datenbankTerminLoeschen() {
 		int ergebnis = 0;
 		String nummer = tfNummer.getText();
-		sql = "DELETE FROM termin WHERE termin_id=" + nummer;
+		String sql = "DELETE FROM termin WHERE termin_id = " + nummer;
 
-		try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/terminplaner", "root", "root");
-				Statement stmt = conn.createStatement()) {
+		try (
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/terminplaner?serverTimezone=UTC&useSSL=false", "root", "root");
+				Statement stmt = conn.createStatement()
+				) {
 			System.out.println(sql);
 			ergebnis = stmt.executeUpdate(sql);
 		} catch (SQLException e) {
-			JOptionPane.showMessageDialog(this, e.getMessage(), "Fehler beim Löschen des Termins",
-					JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(this, e.getMessage(),
+					"Fehler beim Löschen des Termins", JOptionPane.ERROR_MESSAGE);
 		}
 
 		if (ergebnis == 1) {
-			JOptionPane.showMessageDialog(this, "Das Termin wurde erfolgreich gelöscht.");
+			JOptionPane.showMessageDialog(this, "Der Termin wurde erfolgreich gelöscht.");
 		} else {
 			JOptionPane.showMessageDialog(this, "Der Termin konnte NICHT gelöscht werden!");
 		}
@@ -99,8 +116,10 @@ public class Terminplaner extends JFrame {
 
 	private void createGUI() {
 		setTitle("Termin-Verwaltung");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 400, 519);
+		setResizable(false);
+
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		setContentPane(contentPane);
@@ -157,15 +176,10 @@ public class Terminplaner extends JFrame {
 		contentPane.add(tfText);
 		tfText.setColumns(10);
 
-		JButton btnHinzufgen = new JButton("Hinzufügen");
-		btnHinzufgen.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent evt) {
-				terminHinzufuegen();
-			}
-		});
-		btnHinzufgen.setBounds(12, 329, 98, 25);
-		contentPane.add(btnHinzufgen);
+		JButton btnHinzufuegen = new JButton("Hinzufügen");
+		btnHinzufuegen.addActionListener(evt -> terminHinzufuegen());
+		btnHinzufuegen.setBounds(12, 329, 98, 25);
+		contentPane.add(btnHinzufuegen);
 
 		JLabel lblEintragLoeschen = new JLabel("Eintrag löschen");
 		lblEintragLoeschen.setBounds(12, 386, 98, 15);
@@ -183,26 +197,18 @@ public class Terminplaner extends JFrame {
 		tfNummer.setColumns(10);
 
 		JButton btnLoeschen = new JButton("Löschen");
-		btnLoeschen.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent evt) {
-				terminLoeschen();
-			}
-		});
+		btnLoeschen.addActionListener(evt -> terminLoeschen());
 		btnLoeschen.setBounds(12, 440, 98, 25);
 		contentPane.add(btnLoeschen);
 	}
 
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					Terminplaner frame = new Terminplaner();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Terminplaner frame = new Terminplaner();
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

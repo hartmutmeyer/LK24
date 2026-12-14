@@ -1,3 +1,4 @@
+import java.awt.EventQueue;
 import java.io.InputStreamReader;
 
 public class LeseThread extends Thread {
@@ -15,18 +16,22 @@ public class LeseThread extends Thread {
 		int zeichen;
 		try {
 			while ((zeichen = in.read()) != -1) {
-				System.out.println("Received: " + (char) zeichen);
-				main.taChat.append("" + (char) zeichen);
+				char c = (char) zeichen;
+				System.out.println("Received: " + c);
+				EventQueue.invokeLater(() -> main.taChat.append("" + c));
 			}
-
 		} catch (Exception e) {
 			System.out.println("Client Lesethread: Verbindung wurde getrennt ...");
 		}
-		System.out.println("Client LeseThread beendet");	
-		main.btnVerbinden.setText("verbinden");
-		main.btnVerbinden.setEnabled(true);
-		main.tfNachricht.setEditable(false);
-		main.btnSenden.setEnabled(false);
-		main.verbindungsstatus = ChatClient.GETRENNT;
+		System.out.println("Client LeseThread beendet");
+		EventQueue.invokeLater(() -> {
+			main.btnVerbinden.setText("verbinden");
+			main.btnVerbinden.setEnabled(true);
+			main.tfServer.setEditable(true);
+			main.tfNick.setEditable(true);
+			main.tfNachricht.setEditable(false);
+			main.btnSenden.setEnabled(false);
+			main.verbindungsstatus = ChatClient.GETRENNT;
+		});
 	}
 }

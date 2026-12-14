@@ -1,19 +1,20 @@
 import java.awt.EventQueue;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-import javax.swing.DefaultListModel;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JTextField;
-import javax.swing.JButton;
-import javax.swing.JScrollPane;
-import javax.swing.JList;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
-import java.io.OutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.net.Socket;
+
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
 
 public class BuchladenClient extends JFrame {
 
@@ -22,100 +23,88 @@ public class BuchladenClient extends JFrame {
 	private JTextField tfKundenNr;
 	private JTextField tfStueckzahl;
 	private Socket socket;
-	private OutputStream out;
+	private OutputStreamWriter out;
 	JButton btnStornieren;
 	JButton btnBestellen;
 	JButton btnVerbinden;
-	DefaultListModel<String> buecher = new DefaultListModel<String>();
-	JList<String> buecherliste = new JList<String>(buecher);
+	DefaultListModel<String> buecher = new DefaultListModel<>();
+	JList<String> buecherliste = new JList<>(buecher);
 
 	public BuchladenClient() {
 		super("Buchladen Client");
 		createGUI();
 	}
-	
+
 	private void createGUI() {
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 524, 458);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		setContentPane(contentPane);
 		contentPane.setLayout(null);
-		
+
 		JLabel lblServer = new JLabel("Server:");
 		lblServer.setBounds(12, 12, 55, 15);
 		contentPane.add(lblServer);
-		
+
 		tfServer = new JTextField();
 		tfServer.setBounds(85, 10, 114, 19);
 		contentPane.add(tfServer);
 		tfServer.setColumns(10);
-		
+
 		btnVerbinden = new JButton("verbinden");
-		btnVerbinden.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				verbinden();
-			}
-		});
+		btnVerbinden.addActionListener(e -> verbinden());
 		btnVerbinden.setBounds(211, 7, 98, 25);
 		contentPane.add(btnVerbinden);
-		
+
 		JLabel lblKundennr = new JLabel("KundenNr:");
 		lblKundennr.setBounds(12, 39, 70, 15);
 		contentPane.add(lblKundennr);
-		
+
 		tfKundenNr = new JTextField();
 		tfKundenNr.setBounds(85, 37, 114, 19);
 		contentPane.add(tfKundenNr);
 		tfKundenNr.setColumns(10);
-		
+
 		JLabel lblBuecherliste = new JLabel("Bücherliste:");
 		lblBuecherliste.setBounds(12, 85, 90, 15);
 		contentPane.add(lblBuecherliste);
-		
+
 		JScrollPane scrollPane = new JScrollPane();
 		scrollPane.setBounds(12, 112, 491, 227);
 		contentPane.add(scrollPane);
 		buecherliste.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		scrollPane.setViewportView(buecherliste);
-		
+
 		JLabel lblStueckzahl = new JLabel("Stückzahl:");
 		lblStueckzahl.setBounds(12, 353, 70, 15);
 		contentPane.add(lblStueckzahl);
-		
+
 		tfStueckzahl = new JTextField();
 		tfStueckzahl.setBounds(85, 351, 114, 19);
 		contentPane.add(tfStueckzahl);
 		tfStueckzahl.setColumns(10);
-		
+
 		btnBestellen = new JButton("markiertes Buch bestellen");
-		btnBestellen.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				bestellen();
-			}
-		});
+		btnBestellen.addActionListener(e -> bestellen());
 		btnBestellen.setEnabled(false);
 		btnBestellen.setBounds(211, 348, 292, 25);
 		contentPane.add(btnBestellen);
-		
+
 		btnStornieren = new JButton("Bestellung des markierten Buches stornieren");
-		btnStornieren.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				stornieren();
-			}
-		});
+		btnStornieren.addActionListener(e -> stornieren());
 		btnStornieren.setEnabled(false);
 		btnStornieren.setBounds(211, 385, 292, 25);
 		contentPane.add(btnStornieren);
 	}
-	
+
 	private void verbinden() {
 		try {
 			String servername = tfServer.getText();
 			socket = new Socket(servername, 44444);
-			ClientLeseThread thread = new ClientLeseThread(this, socket.getInputStream());
+			ClientLeseThread thread = new ClientLeseThread(this, new InputStreamReader(socket.getInputStream(), "UTF-8"));
 			thread.start();
-			out = socket.getOutputStream();
+			out = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
 			btnVerbinden.setEnabled(false);
 			btnBestellen.setEnabled(true);
 			btnStornieren.setEnabled(true);
@@ -123,10 +112,10 @@ public class BuchladenClient extends JFrame {
 			JOptionPane.showMessageDialog(this, e.getMessage());
 		}
 	}
-	
+
 	private void bestellen() {
 		String kundennr = tfKundenNr.getText();
-		if (kundennr.length() == 0) {
+		if (kundennr.isEmpty()) {
 			JOptionPane.showMessageDialog(this, "Bitte geben Sie Ihre Kundennummer an!");
 			return;
 		}
@@ -151,16 +140,17 @@ public class BuchladenClient extends JFrame {
 		}
 		String bestellung = "B" + kundennr + "$" + isbn + "§" + anzahl + "%";
 		try {
-			out.write(bestellung.getBytes());
+			out.write(bestellung);
+			out.flush();
 			System.out.println("Bestellung abgeschickt: " + bestellung);
 		} catch (Exception e) {
 			JOptionPane.showMessageDialog(this, e.getMessage());
 		}
 	}
-	
+
 	private void stornieren() {
 		String kundennr = tfKundenNr.getText();
-		if (kundennr.length() == 0) {
+		if (kundennr.isEmpty()) {
 			JOptionPane.showMessageDialog(this, "Bitte geben Sie Ihre Kundennummer an!");
 			return;
 		}
@@ -174,7 +164,8 @@ public class BuchladenClient extends JFrame {
 
 		String stornierung = "S" + kundennr + "$" + isbn + "§";
 		try {
-			out.write(stornierung.getBytes());
+			out.write(stornierung);
+			out.flush();
 			System.out.println("Stornierung abgeschickt: " + stornierung);
 		} catch (Exception e) {
 			JOptionPane.showMessageDialog(this, e.getMessage());
@@ -182,14 +173,12 @@ public class BuchladenClient extends JFrame {
 	}
 
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					BuchladenClient frame = new BuchladenClient();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				BuchladenClient frame = new BuchladenClient();
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

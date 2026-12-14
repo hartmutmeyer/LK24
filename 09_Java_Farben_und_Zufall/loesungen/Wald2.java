@@ -1,11 +1,9 @@
-package farbenUndZufall;
-
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
 import java.util.Random;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class Wald2 extends HJFrame {
 	// globale Variablen
@@ -14,11 +12,11 @@ public class Wald2 extends HJFrame {
 	private static final Color BACKGROUND = Color.WHITE;
 	private static final Color FOREGROUND = Color.BLACK;
 	private Random rnd = new Random();
-	
+
 	public Wald2(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
-		
+
 	}
 
 	@Override
@@ -39,13 +37,11 @@ public class Wald2 extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Wald2 anwendung = new Wald2("Wald2");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Wald2 anwendung = new Wald2("Wald2");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

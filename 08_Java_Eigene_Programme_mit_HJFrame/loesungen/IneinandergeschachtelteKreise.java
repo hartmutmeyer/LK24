@@ -1,9 +1,10 @@
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import hilfe.*;
 
-public class Aufg6 extends HJFrame {
+import hilfe.HJFrame;
+
+public class IneinandergeschachtelteKreise extends HJFrame {
 	// globale Variablen
 	private static final int WIDTH = 500;
 	private static final int HEIGHT = 500;
@@ -15,10 +16,10 @@ public class Aufg6 extends HJFrame {
 	private static final int GROESSTE_BREITE = KLEINSTE_BREITE + ANZAHL_KREISE * VERKLEINERN;
 	int breite;
 
-	public Aufg6(final String title) {
+	public IneinandergeschachtelteKreise(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
-		
+
 	}
 
 	@Override
@@ -42,7 +43,7 @@ public class Aufg6 extends HJFrame {
 			g.drawOval(x, y, breite, breite);
 		}
 	}
-	
+
 	// Aufgabe 6c
 	private void kreise2(Graphics g, int x, int y, Color color) {
 		g.setColor(color);
@@ -54,7 +55,7 @@ public class Aufg6 extends HJFrame {
 			g.drawOval(x, y, breite, breite);
 		}
 	}
-	
+
 	// Aufgabe 6d
 	private void kreise3(Graphics g, int x, int y, Color color) {
 		g.setColor(color);
@@ -73,13 +74,11 @@ public class Aufg6 extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Aufg6 anwendung = new Aufg6("Aufgabe 6");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				IneinandergeschachtelteKreise anwendung = new IneinandergeschachtelteKreise("Aufgabe 6: Ineinandergeschachtelte Kreise");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

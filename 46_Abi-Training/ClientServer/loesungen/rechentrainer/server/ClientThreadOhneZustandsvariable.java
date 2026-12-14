@@ -1,15 +1,23 @@
-import java.net.*;
-import java.io.*;
-import java.util.*;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.util.Random;
 
 class ClientThreadOhneZustandsvariable extends Thread {
 	private Socket sock;
 	private String name = "";
-	private String halterDerBisherigenBestzeit;
-	private double bisherigeBestzeit;
+	private String halterDerBisherigenBestzeit = "";
+	private double bisherigeBestzeit = 0.0;
 	private Random rand = new Random();
 	private int antwort = 0;
-	private static Object monitor = new Object();
+	private static final Object monitor = new Object();
 
 	public ClientThreadOhneZustandsvariable(Socket sock) {
 		this.sock = sock;
@@ -18,62 +26,78 @@ class ClientThreadOhneZustandsvariable extends Thread {
 	@Override
 	public void run() {
 		try (InputStreamReader inNet = new InputStreamReader(sock.getInputStream(), "UTF-8");
-			OutputStreamWriter outNet = new OutputStreamWriter(sock.getOutputStream(), "UTF-8")) {
+				OutputStreamWriter outNet = new OutputStreamWriter(sock.getOutputStream(), "UTF-8")) {
 			System.out.println("Client-Thread gestartet");
 			int zeichen;
-			while ((zeichen = inNet.read()) != '$') {
+			while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
 				name += (char) zeichen;
+			}
+			if (zeichen == -1) {
+				return;
 			}
 			URL url = getClass().getResource("rekord.txt");
 			if (url == null) {
 				System.out.println("Fehler beim Lesen: Datei rekord.txt existiert nicht.");
 				return;
 			}
-			try (InputStream is = new FileInputStream(url.getFile());
-					InputStreamReader inFile = new InputStreamReader(is, "UTF-8")) {
-				String text = "";
-				while ((zeichen = inFile.read()) != '$') {
-					text += (char) zeichen;
+			String pfad = URLDecoder.decode(url.getFile(), "UTF-8");
+			boolean highscoreFileExists = false;
+
+			synchronized (monitor) {
+				try (InputStream is = new FileInputStream(pfad);
+						InputStreamReader inFile = new InputStreamReader(is, "UTF-8")) {
+					String text = "";
+					while ((zeichen = inFile.read()) != '$' && zeichen != -1) {
+						text += (char) zeichen;
+					}
+					if (!text.isEmpty()) {
+						bisherigeBestzeit = Double.parseDouble(text);
+					}
+					halterDerBisherigenBestzeit = "";
+					while ((zeichen = inFile.read()) != -1) {
+						halterDerBisherigenBestzeit += (char) zeichen;
+					}
+					if (!text.isEmpty() && !halterDerBisherigenBestzeit.isEmpty()) {
+						highscoreFileExists = true;
+					}
+					System.out.println("Rekordhalter: " + halterDerBisherigenBestzeit + " Zeit: " + bisherigeBestzeit);
+				} catch (Exception e) {
+					System.out.println("Fehler beim Lesen der Datei: " + e.getMessage());
+					e.printStackTrace();
 				}
-				bisherigeBestzeit = Double.parseDouble(text);
-				halterDerBisherigenBestzeit = "";
-				while ((zeichen = inFile.read()) != -1) {
-					halterDerBisherigenBestzeit += (char) zeichen;
-				}
-				System.out.println("Rekordhalter: " + halterDerBisherigenBestzeit + " Zeit: " + bisherigeBestzeit);
-			} catch (Exception e) {
-				System.out.println("Fehler beim Lesen der Datei:" + e.getMessage());
-				e.printStackTrace();
 			}
+
 			long anfangszeit = System.currentTimeMillis();
 			for (int i = 0; i < 5; i++) {
 				aufgabeSenden(outNet);
-				antwortLesen(inNet, outNet);
+				if (!antwortLesen(inNet, outNet)) {
+					return;
+				}
 			}
 			long endzeit = System.currentTimeMillis();
-			double zeit = endzeit - anfangszeit;
-			zeit = zeit / 1000;
+			double zeit = (endzeit - anfangszeit) / 1000.0;
 			String text;
-			if (zeit < bisherigeBestzeit) {
-				bisherigeBestzeit = zeit;
-				halterDerBisherigenBestzeit = name;
-				text = "%Gratuliere " + name + "! Du hast nur " + zeit + " Sekunden gebraucht.\n";
-				text += "Das ist die neue Bestzeit!$";
 
-				synchronized (monitor) {
-					try (OutputStream is = new FileOutputStream(url.getFile());
-							OutputStreamWriter outFile = new OutputStreamWriter(is, "UTF-8")) {
+			synchronized (monitor) {
+				if (!highscoreFileExists || zeit < bisherigeBestzeit) {
+					bisherigeBestzeit = zeit;
+					halterDerBisherigenBestzeit = name;
+					text = "%Gratuliere " + name + "! Du hast nur " + zeit + " Sekunden gebraucht.\n";
+					text += "Das ist die neue Bestzeit!$";
+
+					try (OutputStream os = new FileOutputStream(pfad);
+							OutputStreamWriter outFile = new OutputStreamWriter(os, "UTF-8")) {
 						outFile.write("" + zeit + "$" + name);
 						outFile.flush();
 					} catch (IOException e) {
-						System.out.println("Fehler beim Schreiben in die Datei:" + e.getMessage());
+						System.out.println("Fehler beim Schreiben in die Datei: " + e.getMessage());
 						e.printStackTrace();
 					}
+				} else {
+					text = "%Du hast die Aufgaben in " + zeit + " Sekunden gelöst.\n";
+					text += "Die aktuelle Bestzeit von " + halterDerBisherigenBestzeit + " beträgt " + bisherigeBestzeit
+							+ " Sekunden.$";
 				}
-			} else {
-				text = "%Du hast die Aufgaben in " + zeit + " Sekunden gelöst.\n";
-				text += "Die aktuelle Bestzeit von " + halterDerBisherigenBestzeit + " beträgt " + bisherigeBestzeit
-						+ " Sekunden.$";
 			}
 			System.out.println(text);
 			outNet.write(text);
@@ -94,13 +118,16 @@ class ClientThreadOhneZustandsvariable extends Thread {
 		outNet.flush();
 	}
 
-	void antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
+	boolean antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
 		int gelesen = -1;
 		int zeichen;
 		while (gelesen != antwort) {
 			String text = "";
-			while ((zeichen = inNet.read()) != '$') {
+			while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
 				text += (char) zeichen;
+			}
+			if (zeichen == -1) {
+				return false;
 			}
 			try {
 				gelesen = Integer.parseInt(text);
@@ -116,5 +143,6 @@ class ClientThreadOhneZustandsvariable extends Thread {
 				outNet.flush();
 			}
 		}
+		return true;
 	}
 }

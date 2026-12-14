@@ -4,7 +4,7 @@ import java.awt.Graphics;
 
 import javax.swing.Timer;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class RaupeAnwendung extends HJFrame {
 	// globale Variablen
@@ -13,7 +13,7 @@ public class RaupeAnwendung extends HJFrame {
 	private static final Color BACKGROUND = Color.WHITE;
 	private static final Color FOREGROUND = Color.BLACK;
 	private Raupe nimmersatt, immersatt, satt, gestopft;
-	
+
 	public RaupeAnwendung(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
@@ -39,14 +39,11 @@ public class RaupeAnwendung extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					RaupeAnwendung anwendung = new RaupeAnwendung("Raupe Anwendung");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				RaupeAnwendung anwendung = new RaupeAnwendung("Raupe Anwendung");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

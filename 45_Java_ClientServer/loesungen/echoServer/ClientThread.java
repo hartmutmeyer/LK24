@@ -1,10 +1,9 @@
+import java.awt.EventQueue;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
 
 // Thread für eine Client-Verbindung
-
-
 public class ClientThread extends Thread {
 	EchoServer main;
 	Socket sock;
@@ -14,6 +13,7 @@ public class ClientThread extends Thread {
 		this.sock = sock;
 	}
 
+	@Override
 	public void run() {
 		try {
 			int zeichen;
@@ -27,14 +27,13 @@ public class ClientThread extends Thread {
 			in.close();
 			out.close();
 			sock.close();
-			synchronized (main) {
-				main.anzahlVerbindungen--;
-				main.tfStatus.setText("AnzahlVerbindungen: " + main.anzahlVerbindungen);
-			}
 		} catch (Exception e) {
+			System.out.println("Client-Verbindung getrennt: " + e.getMessage());
+		} finally {
 			synchronized (main) {
 				main.anzahlVerbindungen--;
-				main.tfStatus.setText("AnzahlVerbindungen: " + main.anzahlVerbindungen);
+				int aktuelleAnzahl = main.anzahlVerbindungen;
+				EventQueue.invokeLater(() -> main.tfStatus.setText("Anzahl Verbindungen: " + aktuelleAnzahl));
 			}
 		}
 	}

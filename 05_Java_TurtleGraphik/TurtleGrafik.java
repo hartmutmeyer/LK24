@@ -16,7 +16,63 @@ public class TurtleGrafik extends JFrame {
 		createGUI();
 	}
 
+	private void aufg1() {
+		// Aufgabe 1
+
+	}
+
+	private void aufg2() {
+		// Aufgabe 2
+
+	}
+
+	private void aufg3() {
+		// Aufgabe 3
+
+	}
+
+	private void aufg4() {
+		// Aufgabe 4
+
+	}
+
+	private void aufg5() {
+		// Aufgabe 5
+
+	}
+
+	private void aufg6() {
+		// Aufgabe 6
+
+	}
+
+	private void aufg7() {
+		// Aufgabe 7
+
+	}
+
+	private void aufg8() {
+		// Aufgabe 8
+
+	}
+
+	private void aufg9() {
+		// Aufgabe 9
+
+	}
+
+	private void aufg10() {
+		// Aufgabe 10
+
+	}
+
+	private void aufg11() {
+		// Aufgabe 11
+
+	}
+
 	private void createGUI() {
+		setResizable(false);
 		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 905, 698);
 		contentPane = new JPanel();
@@ -90,61 +146,6 @@ public class TurtleGrafik extends JFrame {
 		});
 		btnLoeschen.setBounds(793, 49, 98, 609);
 		contentPane.add(btnLoeschen);
-	}
-
-	private void aufg1() {
-		// Aufgabe 1
-
-	}
-
-	private void aufg2() {
-		// Aufgabe 2
-
-	}
-
-	private void aufg3() {
-		// Aufgabe 3
-
-	}
-
-	private void aufg4() {
-		// Aufgabe 4
-
-	}
-
-	private void aufg5() {
-		// Aufgabe 5
-
-	}
-
-	private void aufg6() {
-		// Aufgabe 6
-
-	}
-
-	private void aufg7() {
-		// Aufgabe 7
-
-	}
-
-	private void aufg8() {
-		// Aufgabe 8
-
-	}
-
-	private void aufg9() {
-		// Aufgabe 9
-
-	}
-
-	private void aufg10() {
-		// Aufgabe 10
-
-	}
-
-	private void aufg11() {
-		// Aufgabe 11
-
 	}
 
 	/**

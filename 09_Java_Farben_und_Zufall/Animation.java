@@ -1,8 +1,10 @@
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
+
 import javax.swing.Timer;
-import hilfe.*;
+
+import hilfe.HJFrame;
 
 public class Animation extends HJFrame {
 	// globale Variablen
@@ -11,7 +13,7 @@ public class Animation extends HJFrame {
 	private static final Color BACKGROUND = Color.WHITE;
 	private static final Color FOREGROUND = Color.BLACK;
 	private int zaehler = 0;
-	
+
 	public Animation(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
@@ -29,15 +31,12 @@ public class Animation extends HJFrame {
 		g.drawLine(WIDTH, 0, WIDTH - zaehler, zaehler);
 	}
 
-	
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Animation anwendung = new Animation("Animation");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Animation anwendung = new Animation("Animation");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

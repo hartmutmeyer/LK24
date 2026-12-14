@@ -70,4 +70,3 @@ HAVING COUNT(*) >= 2;
 # l) Zähle die Anzahl der unterschiedlichen Tierarten, die in der Tabelle vorkommen.
 SELECT COUNT(DISTINCT tierart) AS "Anzahl Tierarten"
 FROM tier;
-

@@ -1,56 +1,72 @@
-import hilfe.HZeichnen;
-
 import java.awt.Color;
 import java.awt.Graphics;
 
-public class Stern {
-	Color farbe;
-	private int x, y, v_x, zaehler;
-	private boolean blinkend = false;
-	public static boolean wolke_da = false;
-	private static int anzahlSterne;
+import hilfe.HZeichnen;
 
+public class Stern {
+	// Klassenattribute
+	private static int sternZaehler = 0;
+	private static boolean wolkeDa = false;
+
+	// Instanzattribute
+	private Color farbe;
+	private int x;
+	private int y;
+	private int speed;
+	private boolean blinkend = false;
+	private boolean sichtbarImBlinkTakt = true;
+
+	// Konstruktor 1
 	public Stern(int x, int y) {
 		this.x = x;
 		this.y = y;
-		v_x = 3;
-		if ((anzahlSterne++ % 2) == 0) {
-			farbe = Color.YELLOW;
+		this.speed = 3;
+		sternZaehler++;
+		if (sternZaehler % 2 == 0) {
+			this.farbe = Color.ORANGE;
 		} else {
-			farbe = Color.ORANGE;
+			this.farbe = Color.YELLOW;
 		}
 	}
 
+	// Konstruktor 2 (überladen für blinkende Sterne)
 	public Stern(int x, int y, boolean blinkend) {
-		this.x = x;
-		this.y = y;
+		this(x, y); // Ruft Konstruktor 1 auf (vermeidet doppelten Code)
 		this.blinkend = blinkend;
-		v_x = 3;
-		if ((anzahlSterne++ % 2) == 0) {
-			farbe = Color.YELLOW;
-		} else {
-			farbe = Color.ORANGE;
+	}
+
+	public static void setWolkeDa(boolean zustand) {
+		wolkeDa = zustand;
+	}
+
+	public void bewegen(int fensterBreite) {
+		x += speed;
+		if (x > fensterBreite) {
+			x = -40; // Breite des Sterns ist 4 Kästchen = 40 Pixel
 		}
 	}
 
-	public void zeichnen(Graphics g, int width) {
-		if (blinkend == true) {
-			if (zaehler++ % 2 == 0) {
-				if (wolke_da == false) {
-					g.setColor(farbe);
-					HZeichnen.fillDreieck(g, x + 20, y, x + 40, y + 30, x, y + 30);
-					HZeichnen.fillDreieck(g, x, y + 10, x + 40, y + 10, x + 20, y + 40);
-				}
-			}
-		} else {
-			if (wolke_da == false) {
-				g.setColor(farbe);
-				HZeichnen.fillDreieck(g, x + 20, y, x + 40, y + 30, x, y + 30);
-				HZeichnen.fillDreieck(g, x, y + 10, x + 40, y + 10, x + 20, y + 40);
-			}
+	public void zeichnen(Graphics g) {
+		// Blink-Status bei jedem Aufruf umschalten, unabhängig von Wolken
+		if (blinkend) {
+			sichtbarImBlinkTakt = !sichtbarImBlinkTakt;
 		}
-		if ((x += v_x) > width) {
-			x = -40;
+
+		// Wenn eine Wolke da ist oder der Stern gerade "aus" blinkt -> nichts zeichnen
+		if (wolkeDa || (blinkend && !sichtbarImBlinkTakt)) {
+			return;
 		}
+
+		Color alteFarbe = g.getColor();
+		g.setColor(farbe);
+
+		// Dreieck 1 (Spitze nach oben)
+		HZeichnen.fillDreieck(g, x + 20, y, x + 40, y + 30, x, y + 30);
+
+		// Dreieck 2 (Spitze nach unten)
+		HZeichnen.fillDreieck(g, x, y + 10, x + 40, y + 10, x + 20, y + 40);
+
+		g.setColor(alteFarbe);
 	}
 }
+

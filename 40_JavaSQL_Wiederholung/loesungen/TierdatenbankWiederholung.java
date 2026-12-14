@@ -1,10 +1,20 @@
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
-import javax.swing.*;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
-
-import java.sql.*;
 
 public class TierdatenbankWiederholung extends JFrame {
 
@@ -12,8 +22,8 @@ public class TierdatenbankWiederholung extends JFrame {
 	private JTextField tfBesitzerID;
 	private JTextField tfVorname;
 	private JTextField tfNachname;
-	private DefaultListModel<String> tiere = new DefaultListModel<String>();
-	private JList<String> listTiere = new JList<String>(tiere);
+	private DefaultListModel<String> tiere = new DefaultListModel<>();
+	private JList<String> listTiere = new JList<>(tiere);
 
 	public TierdatenbankWiederholung() {
 		createGUI();
@@ -28,35 +38,39 @@ public class TierdatenbankWiederholung extends JFrame {
 	}
 
 	private void dbBesitzerLaden() {
-		ResultSet rs = null;
-		String cmdSQL;
 		String besitzerID = tfBesitzerID.getText();
-
-		cmdSQL = "SELECT vorname, nachname, name, tierart FROM tier, besitzer, beziehung WHERE besitzer_id = ";
-		cmdSQL = cmdSQL + besitzerID;
-		cmdSQL = cmdSQL + " AND beziehung_tier_id = tier_id";
-		cmdSQL = cmdSQL + " AND beziehung_besitzer_id = besitzer_id";
-		cmdSQL = cmdSQL + " AND lebendig='ja'";
+		String cmdSQL = """
+				SELECT besitzer.vorname, besitzer.nachname, tier.name, tier.tierart
+				FROM besitzer
+				JOIN beziehung
+				  ON besitzer.besitzer_id = beziehung.beziehung_besitzer_id
+				JOIN tier
+				  ON tier.tier_id = beziehung.beziehung_tier_id
+				WHERE besitzer.besitzer_id = %s
+				  AND tier.lebendig = 'ja'
+				""".formatted(besitzerID);
 
 		System.out.println(cmdSQL);
 
 		try (
-			Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/haustier?serverTimezone=UTC", "root", "root");
-			Statement stmt = conn.createStatement()
-		) {
-			rs = stmt.executeQuery(cmdSQL);
-			if (rs.isBeforeFirst()) {
-				tiere.clear();
-				while (rs.next()) {
-					tiere.addElement(rs.getString("name") + " ("
-							+ rs.getString("tierart") + ")");
-					tfVorname.setText(rs.getString("vorname"));
-					tfNachname.setText(rs.getString("nachname"));
-				}
-			} else {
-				tiere.clear();
-				tfVorname.setText("");
-				tfNachname.setText("");
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/haustier?serverTimezone=UTC", "root", "root");
+				Statement stmt = conn.createStatement();
+				ResultSet rs = stmt.executeQuery(cmdSQL)
+				) {
+			tiere.clear();
+			tfVorname.setText("");
+			tfNachname.setText("");
+			boolean gefunden = false;
+
+			while (rs.next()) {
+				gefunden = true;
+				tiere.addElement(rs.getString("name") + " (" + rs.getString("tierart") + ")");
+				tfVorname.setText(rs.getString("vorname"));
+				tfNachname.setText(rs.getString("nachname"));
+			}
+
+			if (!gefunden) {
 				System.out.println("Einen Besitzer mit dieser ID gibt es nicht!");
 			}
 		} catch (SQLException e) {
@@ -66,17 +80,16 @@ public class TierdatenbankWiederholung extends JFrame {
 
 	private void dbBesitzerLoeschen() {
 		int ergebnis = 0;
-		String sql;
 		String besitzerID = tfBesitzerID.getText();
-
-		sql = "DELETE FROM besitzer WHERE besitzer_id = " + besitzerID;
+		String sql = "DELETE FROM besitzer WHERE besitzer_id = " + besitzerID;
 
 		System.out.println(sql);
 
 		try (
-			Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/haustier?serverTimezone=UTC", "root", "root");
-			Statement stmt = conn.createStatement()
-		) {
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/haustier?serverTimezone=UTC", "root", "root");
+				Statement stmt = conn.createStatement()
+				) {
 			ergebnis = stmt.executeUpdate(sql);
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -90,10 +103,10 @@ public class TierdatenbankWiederholung extends JFrame {
 			System.out.println("Einen Besitzer mit dieser ID gibt es nicht!");
 		}
 	}
-	
+
 	private void createGUI() {
 		setTitle("Haustier-Datenbank: Wiederholung");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -144,38 +157,25 @@ public class TierdatenbankWiederholung extends JFrame {
 		contentPane.add(listTiere);
 
 		JButton btnLaden = new JButton("Laden");
-		btnLaden.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				besitzerLaden();
-			}
-		});
+		btnLaden.addActionListener(arg0 -> besitzerLaden());
 		btnLaden.setFont(new Font("Dialog", Font.PLAIN, 12));
 		btnLaden.setBounds(224, 7, 95, 25);
 		contentPane.add(btnLaden);
 
 		JButton btnLoeschen = new JButton("Löschen");
-		btnLoeschen.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				besitzerLoeschen();
-			}
-		});
+		btnLoeschen.addActionListener(e -> besitzerLoeschen());
 		btnLoeschen.setFont(new Font("Dialog", Font.PLAIN, 12));
 		btnLoeschen.setBounds(339, 7, 95, 25);
 		contentPane.add(btnLoeschen);
 	}
-	
+
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					TierdatenbankWiederholung frame = new TierdatenbankWiederholung();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				TierdatenbankWiederholung frame = new TierdatenbankWiederholung();
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

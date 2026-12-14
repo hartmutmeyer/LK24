@@ -1,9 +1,10 @@
+import java.awt.EventQueue;
 import java.io.InputStreamReader;
 
 public class LeseThread extends Thread {
 
-	Client main;
-	InputStreamReader in;
+	private Client main;
+	private InputStreamReader in;
 
 	public LeseThread(Client main, InputStreamReader in) {
 		this.main = main;
@@ -24,12 +25,20 @@ public class LeseThread extends Thread {
 
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			System.out.println("Client LeseThread: Verbindung getrennt (" + e.getMessage() + ")");
 		}
 		try {
 			main.socket.close();
 		} catch (Exception e) {
-			e.printStackTrace();
+			// ignorieren
 		}
+		EventQueue.invokeLater(() -> {
+			main.tfStatus.setText("getrennt");
+			main.tfServer.setEnabled(true);
+			main.btnVerbinden.setEnabled(true);
+			main.btnTrennen.setEnabled(false);
+			main.btnSenden.setEnabled(false);
+			main.verbunden = false;
+		});
 	}
 }

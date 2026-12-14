@@ -4,7 +4,7 @@ import java.awt.Graphics;
 
 import javax.swing.Timer;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class BallAnwendung extends HJFrame {
 	// globale Variablen
@@ -14,7 +14,7 @@ public class BallAnwendung extends HJFrame {
 	private static final Color FOREGROUND = Color.BLACK;
 	private Ball b1, b2, b3, b4, b5;
 	private Ball b6, b7, b8, b9, b10;
-	
+
 	public BallAnwendung(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
@@ -44,13 +44,11 @@ public class BallAnwendung extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					BallAnwendung anwendung = new BallAnwendung("BallAnwendung");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				BallAnwendung anwendung = new BallAnwendung("BallAnwendung");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

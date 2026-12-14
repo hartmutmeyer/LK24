@@ -1,9 +1,8 @@
-package farbenUndZufall;
-
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import hilfe.*;
+
+import hilfe.HJFrame;
 
 public class Wald extends HJFrame {
 	// globale Variablen
@@ -21,6 +20,10 @@ public class Wald extends HJFrame {
 	@Override
 	public void myPaint(Graphics g) {
 		// wird aufgerufen, wenn das Fenster neu gezeichnet wird
+		// b) drei Bäume
+		// c) 5 Bäume in gleichmäßigem Abstand
+		// d) 4*6 Bäume in anderem Abstand
+		// e) Modulo
 		baum(g, 100, 100);
 		baum(g, 200, 50);
 		baum(g, 20, 80);
@@ -48,13 +51,11 @@ public class Wald extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Wald anwendung = new Wald("Wald");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Wald anwendung = new Wald("Wald");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

@@ -4,7 +4,7 @@ import java.awt.Graphics;
 
 import javax.swing.Timer;
 
-import hilfe.*;
+import hilfe.HJFrame;
 
 public class BlumeAnwendung extends HJFrame {
 	// globale Variablen
@@ -13,8 +13,8 @@ public class BlumeAnwendung extends HJFrame {
 	private static final Color BACKGROUND = Color.WHITE;
 	private static final Color FOREGROUND = Color.BLACK;
 	private Blume blume1, blume2, blume3, blume4, blume5, blume6;
-	
-	
+
+
 	public BlumeAnwendung(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
@@ -40,14 +40,11 @@ public class BlumeAnwendung extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					BlumeAnwendung anwendung = new BlumeAnwendung("BlumeAnwendung");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				BlumeAnwendung anwendung = new BlumeAnwendung("BlumeAnwendung");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

@@ -1,9 +1,8 @@
-package farbenUndZufall;
-
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import hilfe.*;
+
+import hilfe.HJFrame;
 
 public class Farbsaeule extends HJFrame {
 	// globale Variablen
@@ -15,7 +14,7 @@ public class Farbsaeule extends HJFrame {
 	public Farbsaeule(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
-		
+
 	}
 
 	@Override
@@ -31,13 +30,11 @@ public class Farbsaeule extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Farbsaeule anwendung = new Farbsaeule("Farbsaeule");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Farbsaeule anwendung = new Farbsaeule("Farbsaeule");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

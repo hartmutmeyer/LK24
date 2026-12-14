@@ -1,14 +1,12 @@
 import java.awt.*;
 import java.sql.*;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class Tierdatenbank1 extends JFrame {
-	// globale Variablen
 	private static final int WIDTH = 350;
 	private static final int HEIGHT = 220;
-	private DefaultListModel<String> tierliste = new DefaultListModel<String>();
+	private DefaultListModel<String> tierliste = new DefaultListModel<>();
 
 	public Tierdatenbank1(final String title) {
 		super(title);
@@ -18,17 +16,22 @@ public class Tierdatenbank1 extends JFrame {
 
 	private void datenbankAbfrage() {
 		try (
-				Connection conn = DriverManager.getConnection(
-						"jdbc:mysql://localhost/haustier?serverTimezone=UTC&useSSL=false", "root", "root");
-				Statement stmt = conn.createStatement()
+			Connection conn = DriverManager.getConnection(
+					"jdbc:mysql://localhost/haustier?serverTimezone=UTC&useSSL=false",
+					"root", "root");
+			Statement stmt = conn.createStatement()
 		) {
-			String query = "SELECT nachname, vorname, name, tierart, geschlecht ";
-			query += "FROM besitzer, tier, beziehung WHERE ";
-			query += "besitzer_id = beziehung.beziehung_besitzer_id ";
-			query += "AND tier.tier_id = beziehung.beziehung_tier_id ";
-			query += "AND lebendig='ja' ORDER BY nachname asc";
-			System.out.println(query);
-			ResultSet result = stmt.executeQuery(query);
+			String sql = """
+				SELECT besitzer.nachname, besitzer.vorname, tier.name, tier.tierart, tier.geschlecht
+				FROM besitzer
+				JOIN beziehung
+				  ON besitzer.besitzer_id = beziehung.beziehung_besitzer_id
+				JOIN tier
+				  ON tier.tier_id = beziehung.beziehung_tier_id
+				WHERE tier.lebendig = 'ja'
+				ORDER BY besitzer.nachname ASC
+				""";
+			ResultSet result = stmt.executeQuery(sql);
 			while (result.next()) {
 				tierliste.addElement(result.getString("nachname") + ", "
 						+ result.getString("vorname") + ": "
@@ -42,7 +45,7 @@ public class Tierdatenbank1 extends JFrame {
 			e.printStackTrace();
 		}
 	}
-	
+
 	private void createGUI() {
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		JPanel contentPane = new JPanel();
@@ -53,23 +56,20 @@ public class Tierdatenbank1 extends JFrame {
 		JLabel lblTierListe = new JLabel();
 		lblTierListe.setText("Liste aller lebendigen Tiere und ihrer Besitzer:");
 		contentPane.add("North", lblTierListe);
-		JList<String> listTiere = new JList<String>(tierliste);
+		JList<String> listTiere = new JList<>(tierliste);
 		contentPane.add("Center", listTiere);
 		pack();
 		setLocationRelativeTo(null);
 		setResizable(true);
-		setVisible(true);		
+		setVisible(true);
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					new Tierdatenbank1("Haustier-Datenbank: Aufgabe 1");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				new Tierdatenbank1("Haustier-Datenbank: Aufgabe 1");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

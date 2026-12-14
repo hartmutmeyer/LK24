@@ -1,36 +1,37 @@
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 
-import javax.swing.*;
-import javax.swing.border.*;
-
-import java.sql.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
 
 public class Tierdatenbank4 extends JFrame {
 
 	private JPanel contentPane;
 	private JTextField tfName;
 	private JTextField tfTierart;
-	private JTextField tflebendig;
+	private JTextField tfLebendig;
 	private JTextField tfGeschlecht;
 	private JTextField tfGeburtstag;
 	private JTextField tfTodestag;
-
-	private String name;
-	private String tierart;
-	private String lebendig;
-	private String geschlecht;
-	private String geburtstag;
-	private String todestag;
-	private String cmdSQL;
 
 	public Tierdatenbank4() {
 		super("Haustier-Datenbank: Aufgabe 4");
 		createGUI();
 	}
-	
+
 	private void createGUI() {
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -43,7 +44,7 @@ public class Tierdatenbank4 extends JFrame {
 		lblNeuesTier.setBounds(165, 12, 109, 17);
 		contentPane.add(lblNeuesTier);
 
-		JLabel lblName = new JLabel("Name (Pflichfeld):");
+		JLabel lblName = new JLabel("Name (Pflichtfeld):");
 		lblName.setHorizontalAlignment(SwingConstants.RIGHT);
 		lblName.setBounds(22, 59, 195, 15);
 		contentPane.add(lblName);
@@ -58,8 +59,7 @@ public class Tierdatenbank4 extends JFrame {
 		lblLebendig.setBounds(22, 113, 195, 15);
 		contentPane.add(lblLebendig);
 
-		JLabel lblGeschlecht = new JLabel(
-				"Geschlecht [männlich,*weiblich*]:");
+		JLabel lblGeschlecht = new JLabel("Geschlecht [männlich,*weiblich*]:");
 		lblGeschlecht.setHorizontalAlignment(SwingConstants.RIGHT);
 		lblGeschlecht.setBounds(22, 140, 195, 15);
 		contentPane.add(lblGeschlecht);
@@ -86,11 +86,11 @@ public class Tierdatenbank4 extends JFrame {
 		contentPane.add(tfTierart);
 		tfTierart.setColumns(10);
 
-		tflebendig = new JTextField();
-		lblLebendig.setLabelFor(tflebendig);
-		tflebendig.setBounds(223, 111, 114, 19);
-		contentPane.add(tflebendig);
-		tflebendig.setColumns(10);
+		tfLebendig = new JTextField();
+		lblLebendig.setLabelFor(tfLebendig);
+		tfLebendig.setBounds(223, 111, 114, 19);
+		contentPane.add(tfLebendig);
+		tfLebendig.setColumns(10);
 
 		tfGeschlecht = new JTextField();
 		lblGeschlecht.setLabelFor(tfGeschlecht);
@@ -114,85 +114,75 @@ public class Tierdatenbank4 extends JFrame {
 		btnHinzufuegen.setBounds(176, 236, 98, 25);
 		contentPane.add(btnHinzufuegen);
 
-		btnHinzufuegen.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent evt) {
-				tierHinzufuegen();
-			}
-		});		
+		btnHinzufuegen.addActionListener(evt -> tierHinzufuegen());
 	}
 
-	public void datenbankTierHinzufuegen() {
+	public void datenbankTierHinzufuegen(String sql) {
 		int ergebnis = 0;
 
 		try (
-			Connection conn = DriverManager.getConnection(
-					"jdbc:mysql://localhost/haustier?serverTimezone=UTC&useSSL=false", "root", "root");	
-			Statement stmt = conn.createStatement()
-		) {
-			System.out.println(cmdSQL);
-			ergebnis = stmt.executeUpdate(cmdSQL);
+				Connection conn = DriverManager.getConnection(
+						"jdbc:mysql://localhost/haustier?serverTimezone=UTC", "root", "root");
+				Statement stmt = conn.createStatement()
+				) {
+			System.out.println(sql);
+			ergebnis = stmt.executeUpdate(sql);
 		} catch (SQLException e) {
 			e.printStackTrace();
 			JOptionPane.showMessageDialog(this, e.getMessage(),
-					"Fehler beim Hinzufügen der Daten",
-					JOptionPane.ERROR_MESSAGE);
+					"Fehler beim Hinzufügen der Daten", JOptionPane.ERROR_MESSAGE);
 		}
 
 		if (ergebnis == 1) {
-			JOptionPane.showMessageDialog(this,
-					"Das Tier wurde erfolgreich hinzugefügt");
+			JOptionPane.showMessageDialog(this, "Das Tier wurde erfolgreich hinzugefügt");
 		} else {
-			JOptionPane.showMessageDialog(this,
-					"Das Tier wurde NICHT hinzugefügt");
+			JOptionPane.showMessageDialog(this, "Das Tier wurde NICHT hinzugefügt");
 		}
 	}
 
 	public void tierHinzufuegen() {
-		// TODO hier Quelltext einfügen
-		name = tfName.getText();
-		tierart = tfTierart.getText();
-		lebendig = tflebendig.getText();
-		geschlecht = tfGeschlecht.getText();
-		geburtstag = tfGeburtstag.getText();
-		todestag = tfTodestag.getText();
+		String name = tfName.getText();
+		String tierart = tfTierart.getText();
+		String lebendig = tfLebendig.getText();
+		String geschlecht = tfGeschlecht.getText();
+		String geburtstag = tfGeburtstag.getText();
+		String todestag = tfTodestag.getText();
 
-		cmdSQL = "INSERT INTO tier VALUES ('" + name + "','" + tierart + "',";
+		String cmdSQL = "INSERT INTO tier (name, tierart, lebendig, geschlecht, geburtstag, todestag) VALUES ("
+				+ "'" + name + "', "
+				+ "'" + tierart + "', ";
 
 		if (lebendig.equals("")) {
-			cmdSQL = cmdSQL + "NULL,";
+			cmdSQL += "NULL, ";
 		} else {
-			cmdSQL = cmdSQL + "'" + lebendig + "',";
+			cmdSQL += "'" + lebendig + "', ";
 		}
 		if (geschlecht.equals("")) {
-			cmdSQL = cmdSQL + "NULL,";
+			cmdSQL += "NULL, ";
 		} else {
-			cmdSQL = cmdSQL + "'" + geschlecht + "',";
+			cmdSQL += "'" + geschlecht + "', ";
 		}
 		if (geburtstag.equals("")) {
-			cmdSQL = cmdSQL + "NULL,";
+			cmdSQL += "NULL, ";
 		} else {
-			cmdSQL = cmdSQL + "'" + geburtstag + "',";
+			cmdSQL += "'" + geburtstag + "', ";
 		}
 		if (todestag.equals("")) {
-			cmdSQL = cmdSQL + "NULL,NULL)";
+			cmdSQL += "NULL)";
 		} else {
-			cmdSQL = cmdSQL + "'" + todestag + "',NULL)";
+			cmdSQL += "'" + todestag + "')";
 		}
 
-		datenbankTierHinzufuegen();
+		datenbankTierHinzufuegen(cmdSQL);
 	}
-	
+
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					Tierdatenbank4 frame = new Tierdatenbank4();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Tierdatenbank4 frame = new Tierdatenbank4();
+				frame.setVisible(true);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

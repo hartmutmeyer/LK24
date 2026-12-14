@@ -5,7 +5,7 @@ import java.util.Random;
 import javax.swing.JFrame;
 
 public class Hund {
-	// KLASSENVARIABLEN (static): 
+	// KLASSENVARIABLEN (static):
 	// eine Variable, die zwischen allen Objekten der Klasse geteilt wird (also keine individuelle Eigenschaft
 	// einzelner Objekte beschreibt)
 
@@ -14,7 +14,7 @@ public class Hund {
 
 	// ATTRIBUTE DER KLASSE:
 	// Mit Hilfe der globalen Variablen werden die Eigenschaften von Objekten der Klasse beschrieben.
-	
+
 	private Color farbe = Color.GRAY;
 	private boolean freutSich = false;
 	private boolean springend = false;
@@ -24,17 +24,17 @@ public class Hund {
 	// Zähler für die Animation
 	private int zaehler = 0;
 
-	// STATISCHE METHODEN (static): 
+	// STATISCHE METHODEN (static):
 	// Brauchen kein Objekt der Klasse um sie aufrufen zu können.
-	
+
 	public static int getAnzahlHunde() {
 		return anzahlHunde;
 	}
-	
+
 	// KONSTRUKTOR(EN):
 	// Werden benutzt, wenn ein Objekt der Klasse zu erzeugen und sorgen dafür, dass die
 	// Startbedingungen für das neue Objekt sinnvoll gesetzt werden.
-	
+
 	public Hund(JFrame frame) {
 		Random zufall = new Random();
 		// Das neue Hund-Objekt wird an einer zufälligen Stelle des Fensters erzeugt
@@ -67,7 +67,7 @@ public class Hund {
 
 	// METHODEN DER KLASSE:
 	// Definieren, was mit den Objekten der Klasse gemacht werden kann.
-	
+
 	public void bewegen(JFrame frame, int vNachRechts) {
 		x += vNachRechts;
 		if (x > frame.getContentPane().getWidth()) {

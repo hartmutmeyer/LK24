@@ -1,9 +1,10 @@
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import hilfe.*;
 
-public class Aufg7 extends HJFrame {
+import hilfe.HJFrame;
+
+public class Pyramide extends HJFrame {
 	// globale Variablen
 	private static final int WIDTH = 500;
 	private static final int HEIGHT = 500;
@@ -13,13 +14,13 @@ public class Aufg7 extends HJFrame {
 	private static final int ANZAHL_ZEILEN = 6;
 	private static final int START_X = 200;
 	private static final int START_Y = 150;
-	int x = START_X; 
+	int x = START_X;
 	int y = START_Y;
 
-	public Aufg7(final String title) {
+	public Pyramide(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
 		// eigene Initialisierung
-		
+
 	}
 
 	@Override
@@ -36,13 +37,11 @@ public class Aufg7 extends HJFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					Aufg7 anwendung = new Aufg7("Aufgabe 7");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				Pyramide anwendung = new Pyramide("Aufgabe 7: Pyramide");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

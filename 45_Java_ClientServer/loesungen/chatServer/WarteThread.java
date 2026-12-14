@@ -1,3 +1,4 @@
+import java.awt.EventQueue;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.ServerSocket;
@@ -5,10 +6,9 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class WarteThread extends Thread {
 	ChatServer main;
-	List<OutputStreamWriter> outArray = new ArrayList<OutputStreamWriter>();
+	List<OutputStreamWriter> outArray = new ArrayList<>();
 
 	public WarteThread(ChatServer main) {
 		this.main = main;
@@ -21,12 +21,16 @@ public class WarteThread extends Thread {
 				Socket socket = serverSocket.accept();
 				InputStreamReader in = new InputStreamReader(socket.getInputStream(), "UTF-8");
 				OutputStreamWriter out = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
-				outArray.add(out);
-				System.out.println("Neuer Client" + out);
-				System.out.println("Size" + outArray.size());
-				ClientThread client = new ClientThread(main, in);
+				int anzahl;
+				synchronized (outArray) {
+					outArray.add(out);
+					anzahl = outArray.size();
+				}
+				System.out.println("Neuer Client: " + out);
+				System.out.println("Anzahl Clients: " + anzahl);
+				ClientThread client = new ClientThread(main, in, out);
 				client.start();
-				main.tfAnzahlClients.setText("" + outArray.size());
+				EventQueue.invokeLater(() -> main.tfAnzahlClients.setText("" + anzahl));
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

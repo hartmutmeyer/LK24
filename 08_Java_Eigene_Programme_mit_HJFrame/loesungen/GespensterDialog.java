@@ -1,10 +1,12 @@
 import java.awt.Color;
 import java.awt.EventQueue;
 import java.awt.Graphics;
-import javax.swing.JOptionPane;
-import hilfe.*;
 
-public class Aufg5 extends HJFrame {
+import javax.swing.JOptionPane;
+
+import hilfe.HJFrame;
+
+public class GespensterDialog extends HJFrame {
 	// globale Variablen
 	private static final int WIDTH = 1000;
 	private static final int HEIGHT = 70;
@@ -14,9 +16,9 @@ public class Aufg5 extends HJFrame {
 	private int STARTX = 10;
 	private int STARTY = 10;
 
-	public Aufg5(final String title) {
+	public GespensterDialog(final String title) {
 		super(WIDTH, HEIGHT, BACKGROUND, FOREGROUND, title);
-		// eigene Initialisierung	
+		// eigene Initialisierung
 		anzahl = Integer.parseInt(JOptionPane.showInputDialog("Wie viele Gespenster sollen gezeichnet werden?"));
 		repaint();
 	}
@@ -27,30 +29,27 @@ public class Aufg5 extends HJFrame {
 		g.fillOval(x, y, 50, 50);
 		g.setColor(BACKGROUND);
 		// rechtes Auge:
-		g.fillOval(x+10, y+10, 10, 10);
+		g.fillOval(x + 10, y + 10, 10, 10);
 		// linkes Auge:
-		g.fillOval(x+30, y+10, 10, 10);
+		g.fillOval(x + 30, y + 10, 10, 10);
 		// Mund:
-		g.fillOval(x+10, y+30, 30, 10);
+		g.fillOval(x + 10, y + 30, 30, 10);
 	}
-	
+
 	@Override
 	public void myPaint(Graphics g) {
 		// wird aufgerufen, wenn das Fenster neu gezeichnet wird
-		for(int i=0; i<anzahl; i++) {
-			gespenst(g, STARTX + i*60, STARTY);
+		for (int i = 0; i < anzahl; i++) {
+			gespenst(g, STARTX + i * 60, STARTY);
 		}
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					Aufg5 anwendung = new Aufg5("Aufgabe 5");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				GespensterDialog anwendung = new GespensterDialog("Aufgabe 5: Gespenster-Dialog");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}

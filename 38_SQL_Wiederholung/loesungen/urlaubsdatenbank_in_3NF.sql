@@ -32,7 +32,7 @@ INSERT INTO reise (land, beschreibung) VALUES
 ('Kroatien', 'Badeurlaub'),
 ('Spanien',  'Wandern in Andalusien');
 
-CREATE TABLE  urlaubszeit (
+CREATE TABLE urlaubszeit (
   von DATE NOT NULL,
   bis DATE NOT NULL,
   urlaubszeit_mitarbeiter_id INT NOT NULL,
@@ -50,7 +50,7 @@ INSERT INTO urlaubszeit VALUES
 ('2007-07-15', '2007-08-30', 6),
 ('2007-07-01', '2007-08-30', 7);
 
-CREATE TABLE  wunsch (
+CREATE TABLE wunsch (
   wunsch_mitarbeiter_id INT NOT NULL,
   wunsch_reise_id INT NOT NULL,
   PRIMARY KEY (wunsch_mitarbeiter_id, wunsch_reise_id),
@@ -72,6 +72,7 @@ INSERT INTO wunsch VALUES
 (6, 3),
 (6, 4),
 (7, 2);
+
 
 # d1 
 # Ermittle, wie viele Mitarbeiter in der Datenbank eingetragen sind.
@@ -118,3 +119,4 @@ INSERT INTO wunsch VALUES
 # Ermittle alle Mitarbeiter, die mit Kai Schneider ein Reiseziel gemeinsam haben, mit Vornamen und
 # Nachnamen. Kai Schneider darf auch in der Liste erscheinen. Es dürfen jedoch keine Namen doppelt
 # aufgelistet werden.
+

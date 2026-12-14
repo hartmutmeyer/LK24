@@ -1,23 +1,22 @@
 import java.awt.Dimension;
 import java.awt.EventQueue;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-import java.awt.GridBagLayout;
-import javax.swing.JLabel;
 import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
-import javax.swing.JTextField;
+
 import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
 
 public class EchoClient extends JFrame {
 	// globale Variablen
@@ -36,7 +35,7 @@ public class EchoClient extends JFrame {
 
 	public EchoClient(final String title) {
 		super(title);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		JPanel contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(10, 10, 10, 10));
 		contentPane.setPreferredSize(new Dimension(WIDTH, HEIGHT));
@@ -68,12 +67,7 @@ public class EchoClient extends JFrame {
 		tfServer.setColumns(10);
 
 		btnVerbinden = new JButton("verbinden");
-		btnVerbinden.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				verbinden();
-			}
-		});
+		btnVerbinden.addActionListener(e -> verbinden());
 		GridBagConstraints gbc_btnVerbinden = new GridBagConstraints();
 		gbc_btnVerbinden.insets = new Insets(0, 0, 5, 0);
 		gbc_btnVerbinden.gridx = 2;
@@ -100,12 +94,7 @@ public class EchoClient extends JFrame {
 
 		btnTrennen = new JButton("trennen");
 		btnTrennen.setEnabled(false);
-		btnTrennen.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				trennen();
-			}
-		});
+		btnTrennen.addActionListener(e -> trennen());
 		GridBagConstraints gbc_btnTrennen = new GridBagConstraints();
 		gbc_btnTrennen.fill = GridBagConstraints.HORIZONTAL;
 		gbc_btnTrennen.insets = new Insets(0, 0, 5, 0);
@@ -122,11 +111,7 @@ public class EchoClient extends JFrame {
 		contentPane.add(lblEingabe, gbc_lblEingabe);
 
 		tfEingabe = new JTextField();
-		tfEingabe.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				senden();
-			}
-		});
+		tfEingabe.addActionListener(e -> senden());
 		GridBagConstraints gbc_tfEingabe = new GridBagConstraints();
 		gbc_tfEingabe.insets = new Insets(0, 0, 5, 5);
 		gbc_tfEingabe.fill = GridBagConstraints.HORIZONTAL;
@@ -137,12 +122,7 @@ public class EchoClient extends JFrame {
 
 		btnSenden = new JButton("senden");
 		btnSenden.setEnabled(false);
-		btnSenden.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				senden();
-			}
-		});
+		btnSenden.addActionListener(e -> senden());
 		GridBagConstraints gbc_btnSenden = new GridBagConstraints();
 		gbc_btnSenden.fill = GridBagConstraints.HORIZONTAL;
 		gbc_btnSenden.insets = new Insets(0, 0, 5, 0);
@@ -179,9 +159,7 @@ public class EchoClient extends JFrame {
 
 	public void verbinden() {
 		try {
-
 			if (!verbunden) {
-				verbunden = true;
 				String servername = tfServer.getText();
 				socket = new Socket(servername, 22222);
 				System.out.println("Verbindung hergestellt!");
@@ -193,7 +171,7 @@ public class EchoClient extends JFrame {
 				btnVerbinden.setEnabled(false);
 				btnTrennen.setEnabled(true);
 				btnSenden.setEnabled(true);
-
+				verbunden = true;
 				tfStatus.setText("verbunden");
 			}
 		} catch (Exception exc) {
@@ -221,7 +199,7 @@ public class EchoClient extends JFrame {
 		if (verbunden) {
 			try {
 				String text = tfEingabe.getText();
-				out.write(text + System.lineSeparator());
+				out.write(text + "\n");
 				out.flush();
 				System.out.println("gesendet:" + text);
 				tfEingabe.setText("");
@@ -232,14 +210,11 @@ public class EchoClient extends JFrame {
 	}
 
 	public static void main(final String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				try {
-					new EchoClient("Echo Client");
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
+		EventQueue.invokeLater(() -> {
+			try {
+				new EchoClient("Echo Client");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 		});
 	}
