@@ -19,24 +19,21 @@ public class DateiinhalteSendenClient extends JFrame {
 	private JPanel contentPane;
 	private JLabel lblServer;
 	private JTextField tfServer;
-	JButton btnVerbinden;
-	JButton btnTrennen;
+	private JButton btnVerbinden;
+	private JButton btnTrennen;
 	private JLabel lblStatus;
-	JTextField tfVerbindungsstatus;
+	private JTextField tfVerbindungsstatus;
 	private JLabel lblEingabe;
-	JTextField tfEingabe;
-	JButton btnSenden;
+	private JTextField tfEingabe;
+	private JButton btnSenden;
 	private JLabel lblAusgabe;
-	JTextArea taAusgabe;
+	private JTextArea taAusgabe;
 	private JScrollPane scrollPane;
 	private Socket sock;
 	private InputStreamReader in;
 	private OutputStreamWriter out;
-	boolean verbunden = false;
+	private boolean verbunden = false;
 
-	/**
-	 * Launch the application.
-	 */
 	public static void main(String[] args) {
 		EventQueue.invokeLater(() -> {
 			try {
@@ -48,9 +45,6 @@ public class DateiinhalteSendenClient extends JFrame {
 		});
 	}
 
-	/**
-	 * Create the frame.
-	 */
 	public DateiinhalteSendenClient() {
 		createGUI();
 	}
@@ -135,12 +129,7 @@ public class DateiinhalteSendenClient extends JFrame {
 				out = new OutputStreamWriter(sock.getOutputStream(), "UTF-8");
 				LeseThread thread = new LeseThread(this, in);
 				thread.start();
-				btnVerbinden.setEnabled(false);
-				btnTrennen.setEnabled(true);
-				tfEingabe.setEditable(true);
-				btnSenden.setEnabled(true);
-				verbunden = true;
-				tfVerbindungsstatus.setText("verbunden");
+				setzeVerbindungsStatus(true);
 			} catch (IOException e) {
 				tfVerbindungsstatus.setText("Fehler: " + e.getMessage());
 			}
@@ -150,18 +139,13 @@ public class DateiinhalteSendenClient extends JFrame {
 	private void trennen() {
 		try {
 			sock.close();
-			btnVerbinden.setEnabled(true);
-			btnTrennen.setEnabled(false);
-			tfEingabe.setEditable(false);
-			btnSenden.setEnabled(false);
-			verbunden = false;
-			tfVerbindungsstatus.setText("getrennt");
+			setzeVerbindungsStatus(false);
 		} catch (IOException e) {
 			tfVerbindungsstatus.setText("Fehler: " + e.getMessage());
 		}
 	}
 
-	protected void senden() {
+	private void senden() {
 		if (verbunden) {
 			try {
 				String eingabe = tfEingabe.getText();
@@ -172,5 +156,24 @@ public class DateiinhalteSendenClient extends JFrame {
 				taAusgabe.append("Fehler: " + e.getMessage());
 			}
 		}
+	}
+
+	public void fuegeAusgabeHinzu(char zeichen) {
+		EventQueue.invokeLater(() -> taAusgabe.append("" + zeichen));
+	}
+
+	public void setzeVerbindungsStatus(boolean status) {
+		EventQueue.invokeLater(() -> {
+			verbunden = status;
+			btnVerbinden.setEnabled(!status);
+			btnTrennen.setEnabled(status);
+			tfEingabe.setEditable(status);
+			btnSenden.setEnabled(status);
+			tfVerbindungsstatus.setText(status ? "verbunden" : "getrennt");
+			if (!status) {
+				taAusgabe.setText("");
+				tfEingabe.setText("");
+			}
+		});
 	}
 }
