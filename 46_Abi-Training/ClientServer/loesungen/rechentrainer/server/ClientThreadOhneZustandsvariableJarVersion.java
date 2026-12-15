@@ -7,7 +7,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
 
-class ClientThreadOhneZustandsvariableJarVersion extends Thread {
+public class ClientThreadOhneZustandsvariableJarVersion extends Thread {
 	private Socket sock;
 	private String name = "";
 	private String halterDerBisherigenBestzeit = "";
@@ -97,7 +97,7 @@ class ClientThreadOhneZustandsvariableJarVersion extends Thread {
 		}
 	}
 
-	void aufgabeSenden(OutputStreamWriter outNet) throws IOException {
+	private void aufgabeSenden(OutputStreamWriter outNet) throws IOException {
 		int zahl1 = rand.nextInt(8) + 2;
 		int zahl2 = rand.nextInt(90) + 10;
 		antwort = zahl1 * zahl2;
@@ -106,7 +106,7 @@ class ClientThreadOhneZustandsvariableJarVersion extends Thread {
 		outNet.flush();
 	}
 
-	boolean antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
+	private boolean antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
 		int gelesen = -1;
 		int zeichen;
 		while (gelesen != antwort) {

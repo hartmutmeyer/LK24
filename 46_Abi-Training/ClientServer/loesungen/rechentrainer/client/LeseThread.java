@@ -1,14 +1,11 @@
-import java.awt.EventQueue;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
-import javax.swing.JOptionPane;
-
 public class LeseThread extends Thread {
-	Socket socket;
-	InputStreamReader in;
-	RechentrainerClient main;
+	private Socket socket;
+	private InputStreamReader in;
+	private RechentrainerClient main;
 
 	public LeseThread(RechentrainerClient main, Socket socket) {
 		this.main = main;
@@ -23,12 +20,10 @@ public class LeseThread extends Thread {
 			char c;
 			while ((zeichen = in.read()) != -1) {
 				c = (char) zeichen;
-				char empfangen = c;
 				switch (c) {
 					case '?' -> frage();
 					case '%' -> meldung();
-					default -> EventQueue.invokeLater(() ->
-					JOptionPane.showMessageDialog(main, "Protokoll-Fehler - empfangen: " + empfangen));
+					default -> main.zeigeMeldung("Protokoll-Fehler - empfangen: " + c);
 				}
 			}
 		} catch (Exception e) {
@@ -40,35 +35,25 @@ public class LeseThread extends Thread {
 			} catch (IOException e) {
 				// ignorieren
 			}
-			EventQueue.invokeLater(() -> {
-				main.btnStarten.setEnabled(true);
-				main.btnLoesungSenden.setEnabled(false);
-				main.tfServer.setEditable(true);
-				main.tfName.setEditable(true);
-			});
+			main.setzeVerbindungsStatus(false);
 		}
 	}
 
-	void frage() throws IOException {
+	private void frage() throws IOException {
 		int zeichen;
 		String text = "";
 		while ((zeichen = in.read()) != '$' && zeichen != -1) {
 			text += (char) zeichen;
 		}
-		String aufgabe = text;
-		EventQueue.invokeLater(() -> {
-			main.tfAufgabe.setText(aufgabe);
-			main.tfLoesung.setText("");
-		});
+		main.zeigeAufgabe(text);
 	}
 
-	void meldung() throws IOException {
+	private void meldung() throws IOException {
 		int zeichen;
 		String text = "";
 		while ((zeichen = in.read()) != '$' && zeichen != -1) {
 			text += (char) zeichen;
 		}
-		String nachricht = text;
-		EventQueue.invokeLater(() -> JOptionPane.showMessageDialog(main, nachricht));
+		main.zeigeMeldung(text);
 	}
 }

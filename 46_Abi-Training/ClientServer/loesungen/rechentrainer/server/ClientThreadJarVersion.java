@@ -7,7 +7,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
 
-class ClientThreadJarVersion extends Thread {
+public class ClientThreadJarVersion extends Thread {
 	private Socket sock;
 	private String name = "";
 	private Random rand = new Random();
@@ -49,7 +49,7 @@ class ClientThreadJarVersion extends Thread {
 		}
 	}
 
-	void starten(InputStreamReader inNet) throws IOException {
+	private void starten(InputStreamReader inNet) throws IOException {
 		System.out.println("Client-Thread gestartet");
 		int zeichen;
 		while ((zeichen = inNet.read()) != '$' && zeichen != -1) {
@@ -64,7 +64,7 @@ class ClientThreadJarVersion extends Thread {
 		zustand = NEUE_AUFGABE_BESTIMMEN;
 	}
 
-	void neueAufgabeBestimmen() {
+	private void neueAufgabeBestimmen() {
 		int zahl1 = rand.nextInt(8) + 2;
 		int zahl2 = rand.nextInt(90) + 10;
 		antwort = zahl1 * zahl2;
@@ -72,14 +72,14 @@ class ClientThreadJarVersion extends Thread {
 		zustand = AUFGABE_STELLEN;
 	}
 
-	void aufgabeStellen(OutputStreamWriter outNet) throws IOException {
+	private void aufgabeStellen(OutputStreamWriter outNet) throws IOException {
 		outNet.write(aufgabe);
 		outNet.flush();
 		System.out.println("ClientThread: Aufgabe gestellt: " + aufgabe);
 		zustand = AUF_ANTWORT_WARTEN;
 	}
 
-	void antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
+	private void antwortLesen(InputStreamReader inNet, OutputStreamWriter outNet) throws IOException {
 		int gelesen = -1;
 		int zeichen;
 		String text = "";
@@ -113,7 +113,7 @@ class ClientThreadJarVersion extends Thread {
 		}
 	}
 
-	void leistungBewerten(OutputStreamWriter outNet) throws IOException {
+	private void leistungBewerten(OutputStreamWriter outNet) throws IOException {
 		long endzeit = System.currentTimeMillis();
 		double zeit = (endzeit - anfangszeit) / 1000.0;
 		double bisherigeBestzeit = 0.0;

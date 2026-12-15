@@ -14,12 +14,12 @@ import javax.swing.border.EmptyBorder;
 public class RechentrainerClient extends JFrame {
 
 	private JPanel contentPane;
-	JTextField tfServer;
-	JTextField tfName;
-	JTextField tfAufgabe;
-	JTextField tfLoesung;
-	JButton btnStarten;
-	JButton btnLoesungSenden;
+	private JTextField tfServer;
+	private JTextField tfName;
+	private JTextField tfAufgabe;
+	private JTextField tfLoesung;
+	private JButton btnStarten;
+	private JButton btnLoesungSenden;
 	private Socket socket;
 	private OutputStreamWriter out;
 
@@ -28,7 +28,7 @@ public class RechentrainerClient extends JFrame {
 		createGUI();
 	}
 
-	public void createGUI() {
+	private void createGUI() {
 		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 384, 193);
 		contentPane = new JPanel();
@@ -90,12 +90,11 @@ public class RechentrainerClient extends JFrame {
 		setResizable(false);
 	}
 
-	public void verbinden() {
-		// Verbinden + Name schicken
+	private void verbinden() {
 		String host = tfServer.getText();
 		String name = tfName.getText();
 		if (name.isEmpty()) {
-			JOptionPane.showMessageDialog(this, "Bitte gib deinen Namen ein!");
+			zeigeMeldung("Bitte gib deinen Namen ein!");
 			return;
 		}
 		try {
@@ -106,26 +105,41 @@ public class RechentrainerClient extends JFrame {
 			out.flush();
 			LeseThread thread = new LeseThread(this, socket);
 			thread.start();
-			btnStarten.setEnabled(false);
-			btnLoesungSenden.setEnabled(true);
-			tfServer.setEditable(false);
-			tfName.setEditable(false);
+			setzeVerbindungsStatus(true);
 		} catch (Exception e) {
-			JOptionPane.showMessageDialog(this,
-					"Die Verbindung zum Server konnte nicht aufgebaut werden:\n"
-							+ e.getMessage());
+			zeigeMeldung("Die Verbindung zum Server konnte nicht aufgebaut werden:\n" + e.getMessage());
 		}
 	}
 
-	public void loesungSenden() {
+	private void loesungSenden() {
 		try {
 			String loesung = tfLoesung.getText();
 			loesung += '$';
 			out.write(loesung);
 			out.flush();
 		} catch (Exception e) {
-			JOptionPane.showMessageDialog(this, e.getMessage());
+			zeigeMeldung(e.getMessage());
 		}
+	}
+
+	public void zeigeAufgabe(String aufgabe) {
+		EventQueue.invokeLater(() -> {
+			tfAufgabe.setText(aufgabe);
+			tfLoesung.setText("");
+		});
+	}
+
+	public void zeigeMeldung(String nachricht) {
+		EventQueue.invokeLater(() -> JOptionPane.showMessageDialog(this, nachricht));
+	}
+
+	public void setzeVerbindungsStatus(boolean verbunden) {
+		EventQueue.invokeLater(() -> {
+			btnStarten.setEnabled(!verbunden);
+			btnLoesungSenden.setEnabled(verbunden);
+			tfServer.setEditable(!verbunden);
+			tfName.setEditable(!verbunden);
+		});
 	}
 
 	public static void main(String[] args) {

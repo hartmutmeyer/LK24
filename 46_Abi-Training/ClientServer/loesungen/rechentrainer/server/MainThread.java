@@ -1,10 +1,13 @@
-import java.net.*;
+import java.net.ServerSocket;
+import java.net.Socket;
 
-class MainThread extends Thread {
+public class MainThread extends Thread {
+
+	private static final int PORT = 33333;
 
 	@Override
 	public void run() {
-		try (ServerSocket main = new ServerSocket(33333)) {
+		try (ServerSocket main = new ServerSocket(PORT)) {
 			System.out.println("Mainsocket angelegt");
 			while (true) {
 				Socket sock = main.accept();
